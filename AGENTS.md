@@ -163,3 +163,7 @@ Testing and mocks:
 - Prefer existing abstractions and package-local patterns over new infrastructure.
 - Add or update focused tests when behavior changes.
 - Document the commands you ran and any commands you could not run in the final response.
+
+## Worktrees
+
+OpenCode worktree creation runs `.opencode/scripts/worktree-setup.sh` through the project's `commands.start` setting. The script copies missing gitignored local config files (`backend-ts/.env`, `backend-ts/ormconfig.json`, `web/frontend/config.json`) from `OPENCODE_WORKTREE_BASE` and runs `pnpm install --frozen-lockfile`.
