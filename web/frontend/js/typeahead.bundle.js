@@ -5,67 +5,56 @@
  */
 
 (function($) {
-    var _ = function() {
-        "use strict";
-        return {
+    function hasOwn(obj, key) {
+        return Object.prototype.hasOwnProperty.call(obj, key);
+    }
+    function each(collection, cb) {
+        var i, len, key;
+        if (!collection) {
+            return;
+        }
+        if (Array.isArray(collection) || (typeof collection.length === "number" && typeof collection !== "function" && typeof collection !== "string")) {
+            for (i = 0, len = collection.length; i < len; i++) {
+                if (cb.call(collection[i], i, collection[i]) === false) {
+                    return;
+                }
+            }
+        } else {
+            for (key in collection) {
+                if (hasOwn(collection, key) && cb.call(collection[key], key, collection[key]) === false) {
+                    return;
+                }
+            }
+        }
+    }
+    var _ = {
             isMsie: function() {
                 return /(msie|trident)/i.test(navigator.userAgent) ? navigator.userAgent.match(/(msie |rv:)(\d+(.\d+)?)/i)[2] : false;
-            },
-            isBlankString: function(str) {
-                return !str || /^\s*$/.test(str);
             },
             escapeRegExChars: function(str) {
                 return str.replace(/[\-\[\]\/\{\}\(\)\*\+\?\.\\\^\$\|]/g, "\\$&");
             },
-            isString: function(obj) {
-                return typeof obj === "string";
-            },
             isNumber: function(obj) {
                 return typeof obj === "number";
             },
-            isArray: $.isArray,
-            isFunction: $.isFunction,
-            isObject: $.isPlainObject,
             isUndefined: function(obj) {
                 return typeof obj === "undefined";
             },
             toStr: function toStr(s) {
                 return _.isUndefined(s) || s === null ? "" : s + "";
             },
-            bind: $.proxy,
-            each: function(collection, cb) {
-                $.each(collection, reverseArgs);
-                function reverseArgs(index, value) {
-                    return cb(value, index);
-                }
-            },
-            map: $.map,
-            filter: $.grep,
             every: function(obj, test) {
                 var result = true;
                 if (!obj) {
                     return result;
                 }
-                $.each(obj, function(key, val) {
+                _.each(obj, function(val, key) {
                     if (!(result = test.call(null, val, key, obj))) {
                         return false;
                     }
                 });
                 return !!result;
             },
-            some: function(obj, test) {
-                var result = false;
-                if (!obj) {
-                    return result;
-                }
-                $.each(obj, function(key, val) {
-                    if (result = test.call(null, val, key, obj)) {
-                        return false;
-                    }
-                });
-                return !!result;
-            },
-            mixin: $.extend,
             getUniqueId: function() {
                 var counter = 0;
                 return function() {
@@ -73,7 +62,7 @@
                 };
             }(),
             templatify: function templatify(obj) {
-                return $.isFunction(obj) ? obj : template;
+                return _.isFunction(obj) ? obj : template;
                 function template() {
                     return String(obj);
                 }
@@ -81,649 +70,108 @@
             defer: function(fn) {
                 setTimeout(fn, 0);
             },
-            debounce: function(func, wait, immediate) {
-                var timeout, result;
-                return function() {
-                    var context = this, args = arguments, later, callNow;
-                    later = function() {
-                        timeout = null;
-                        if (!immediate) {
-                            result = func.apply(context, args);
-                        }
-                    };
-                    callNow = immediate && !timeout;
-                    clearTimeout(timeout);
-                    timeout = setTimeout(later, wait);
-                    if (callNow) {
-                        result = func.apply(context, args);
-                    }
-                    return result;
-                };
-            },
-            throttle: function(func, wait) {
-                var context, args, timeout, result, previous, later;
-                previous = 0;
-                later = function() {
-                    previous = new Date();
-                    timeout = null;
-                    result = func.apply(context, args);
-                };
-                return function() {
-                    var now = new Date(), remaining = wait - (now - previous);
-                    context = this;
-                    args = arguments;
-                    if (remaining <= 0) {
-                        clearTimeout(timeout);
-                        timeout = null;
-                        previous = now;
-                        result = func.apply(context, args);
-                    } else if (!timeout) {
-                        timeout = setTimeout(later, remaining);
-                    }
-                    return result;
-                };
-            },
             noop: function() {}
         };
-    }();
-    var VERSION = "0.10.5";
-    var tokenizers = function() {
-        "use strict";
-        return {
-            nonword: nonword,
-            whitespace: whitespace,
-            obj: {
-                nonword: getObjTokenizer(nonword),
-                whitespace: getObjTokenizer(whitespace)
-            }
-        };
-        function whitespace(str) {
-            str = _.toStr(str);
-            return str ? str.split(/\s+/) : [];
-        }
-        function nonword(str) {
-            str = _.toStr(str);
-            return str ? str.split(/\W+/) : [];
-        }
-        function getObjTokenizer(tokenizer) {
-            return function setKey() {
-                var args = [].slice.call(arguments, 0);
-                return function tokenize(o) {
-                    var tokens = [];
-                    _.each(args, function(k) {
-                        tokens = tokens.concat(tokenizer(_.toStr(o[k])));
-                    });
-                    return tokens;
-                };
+    _.isArray = Array.isArray;
+    _.isFunction = function(obj) {
+        return typeof obj === "function";
+    };
+    _.bind = function(fn, context) {
+        var args = Array.prototype.slice.call(arguments, 2);
+        if (args.length) {
+            return function() {
+                return fn.apply(context, args.concat(Array.prototype.slice.call(arguments)));
             };
         }
-    }();
-    var LruCache = function() {
-        "use strict";
-        function LruCache(maxSize) {
-            this.maxSize = _.isNumber(maxSize) ? maxSize : 100;
-            this.reset();
-            if (this.maxSize <= 0) {
-                this.set = this.get = $.noop;
-            }
-        }
-        _.mixin(LruCache.prototype, {
-            set: function set(key, val) {
-                var tailItem = this.list.tail, node;
-                if (this.size >= this.maxSize) {
-                    this.list.remove(tailItem);
-                    delete this.hash[tailItem.key];
-                }
-                if (node = this.hash[key]) {
-                    node.val = val;
-                    this.list.moveToFront(node);
-                } else {
-                    node = new Node(key, val);
-                    this.list.add(node);
-                    this.hash[key] = node;
-                    this.size++;
-                }
-            },
-            get: function get(key) {
-                var node = this.hash[key];
-                if (node) {
-                    this.list.moveToFront(node);
-                    return node.val;
-                }
-            },
-            reset: function reset() {
-                this.size = 0;
-                this.hash = {};
-                this.list = new List();
-            }
+        return fn.bind(context);
+    };
+    _.each = function(collection, cb) {
+        each(collection, function(index, value) {
+            return cb(value, index);
         });
-        function List() {
-            this.head = this.tail = null;
+    };
+    _.map = function(array, cb) {
+        var result = [], i, len, value;
+        if (!array) {
+            return result;
         }
-        _.mixin(List.prototype, {
-            add: function add(node) {
-                if (this.head) {
-                    node.next = this.head;
-                    this.head.prev = node;
-                }
-                this.head = node;
-                this.tail = this.tail || node;
-            },
-            remove: function remove(node) {
-                node.prev ? node.prev.next = node.next : this.head = node.next;
-                node.next ? node.next.prev = node.prev : this.tail = node.prev;
-            },
-            moveToFront: function(node) {
-                this.remove(node);
-                this.add(node);
+        for (i = 0, len = array.length; i < len; i++) {
+            value = cb(array[i], i);
+            if (value === null || typeof value === "undefined") {
+                continue;
             }
-        });
-        function Node(key, val) {
-            this.key = key;
-            this.val = val;
-            this.prev = this.next = null;
-        }
-        return LruCache;
-    }();
-    var PersistentStorage = function() {
-        "use strict";
-        var ls, methods;
-        try {
-            ls = window.localStorage;
-            ls.setItem("~~~", "!");
-            ls.removeItem("~~~");
-        } catch (err) {
-            ls = null;
-        }
-        function PersistentStorage(namespace) {
-            this.prefix = [ "__", namespace, "__" ].join("");
-            this.ttlKey = "__ttl__";
-            this.keyMatcher = new RegExp("^" + _.escapeRegExChars(this.prefix));
-        }
-        if (ls && window.JSON) {
-            methods = {
-                _prefix: function(key) {
-                    return this.prefix + key;
-                },
-                _ttlKey: function(key) {
-                    return this._prefix(key) + this.ttlKey;
-                },
-                get: function(key) {
-                    if (this.isExpired(key)) {
-                        this.remove(key);
-                    }
-                    return decode(ls.getItem(this._prefix(key)));
-                },
-                set: function(key, val, ttl) {
-                    if (_.isNumber(ttl)) {
-                        ls.setItem(this._ttlKey(key), encode(now() + ttl));
-                    } else {
-                        ls.removeItem(this._ttlKey(key));
-                    }
-                    return ls.setItem(this._prefix(key), encode(val));
-                },
-                remove: function(key) {
-                    ls.removeItem(this._ttlKey(key));
-                    ls.removeItem(this._prefix(key));
-                    return this;
-                },
-                clear: function() {
-                    var i, key, keys = [], len = ls.length;
-                    for (i = 0; i < len; i++) {
-                        if ((key = ls.key(i)).match(this.keyMatcher)) {
-                            keys.push(key.replace(this.keyMatcher, ""));
-                        }
-                    }
-                    for (i = keys.length; i--; ) {
-                        this.remove(keys[i]);
-                    }
-                    return this;
-                },
-                isExpired: function(key) {
-                    var ttl = decode(ls.getItem(this._ttlKey(key)));
-                    return _.isNumber(ttl) && now() > ttl ? true : false;
-                }
-            };
-        } else {
-            methods = {
-                get: _.noop,
-                set: _.noop,
-                remove: _.noop,
-                clear: _.noop,
-                isExpired: _.noop
-            };
-        }
-        _.mixin(PersistentStorage.prototype, methods);
-        return PersistentStorage;
-        function now() {
-            return new Date().getTime();
-        }
-        function encode(val) {
-            return JSON.stringify(_.isUndefined(val) ? null : val);
-        }
-        function decode(val) {
-            return JSON.parse(val);
-        }
-    }();
-    var Transport = function() {
-        "use strict";
-        var pendingRequestsCount = 0, pendingRequests = {}, maxPendingRequests = 6, sharedCache = new LruCache(10);
-        function Transport(o) {
-            o = o || {};
-            this.cancelled = false;
-            this.lastUrl = null;
-            this._send = o.transport ? callbackToDeferred(o.transport) : $.ajax;
-            this._get = o.rateLimiter ? o.rateLimiter(this._get) : this._get;
-            this._cache = o.cache === false ? new LruCache(0) : sharedCache;
-        }
-        Transport.setMaxPendingRequests = function setMaxPendingRequests(num) {
-            maxPendingRequests = num;
-        };
-        Transport.resetCache = function resetCache() {
-            sharedCache.reset();
-        };
-        _.mixin(Transport.prototype, {
-            _get: function(url, o, cb) {
-                var that = this, jqXhr;
-                if (this.cancelled || url !== this.lastUrl) {
-                    return;
-                }
-                if (jqXhr = pendingRequests[url]) {
-                    jqXhr.done(done).fail(fail);
-                } else if (pendingRequestsCount < maxPendingRequests) {
-                    pendingRequestsCount++;
-                    pendingRequests[url] = this._send(url, o).done(done).fail(fail).always(always);
-                } else {
-                    this.onDeckRequestArgs = [].slice.call(arguments, 0);
-                }
-                function done(resp) {
-                    cb && cb(null, resp);
-                    that._cache.set(url, resp);
-                }
-                function fail() {
-                    cb && cb(true);
-                }
-                function always() {
-                    pendingRequestsCount--;
-                    delete pendingRequests[url];
-                    if (that.onDeckRequestArgs) {
-                        that._get.apply(that, that.onDeckRequestArgs);
-                        that.onDeckRequestArgs = null;
-                    }
-                }
-            },
-            get: function(url, o, cb) {
-                var resp;
-                if (_.isFunction(o)) {
-                    cb = o;
-                    o = {};
-                }
-                this.cancelled = false;
-                this.lastUrl = url;
-                if (resp = this._cache.get(url)) {
-                    _.defer(function() {
-                        cb && cb(null, resp);
-                    });
-                } else {
-                    this._get(url, o, cb);
-                }
-                return !!resp;
-            },
-            cancel: function() {
-                this.cancelled = true;
-            }
-        });
-        return Transport;
-        function callbackToDeferred(fn) {
-            return function customSendWrapper(url, o) {
-                var deferred = $.Deferred();
-                fn(url, o, onSuccess, onError);
-                return deferred;
-                function onSuccess(resp) {
-                    _.defer(function() {
-                        deferred.resolve(resp);
-                    });
-                }
-                function onError(err) {
-                    _.defer(function() {
-                        deferred.reject(err);
-                    });
-                }
-            };
-        }
-    }();
-    var SearchIndex = function() {
-        "use strict";
-        function SearchIndex(o) {
-            o = o || {};
-            if (!o.datumTokenizer || !o.queryTokenizer) {
-                $.error("datumTokenizer and queryTokenizer are both required");
-            }
-            this.datumTokenizer = o.datumTokenizer;
-            this.queryTokenizer = o.queryTokenizer;
-            this.reset();
-        }
-        _.mixin(SearchIndex.prototype, {
-            bootstrap: function bootstrap(o) {
-                this.datums = o.datums;
-                this.trie = o.trie;
-            },
-            add: function(data) {
-                var that = this;
-                data = _.isArray(data) ? data : [ data ];
-                _.each(data, function(datum) {
-                    var id, tokens;
-                    id = that.datums.push(datum) - 1;
-                    tokens = normalizeTokens(that.datumTokenizer(datum));
-                    _.each(tokens, function(token) {
-                        var node, chars, ch;
-                        node = that.trie;
-                        chars = token.split("");
-                        while (ch = chars.shift()) {
-                            node = node.children[ch] || (node.children[ch] = newNode());
-                            node.ids.push(id);
-                        }
-                    });
-                });
-            },
-            get: function get(query) {
-                var that = this, tokens, matches;
-                tokens = normalizeTokens(this.queryTokenizer(query));
-                _.each(tokens, function(token) {
-                    var node, chars, ch, ids;
-                    if (matches && matches.length === 0) {
-                        return false;
-                    }
-                    node = that.trie;
-                    chars = token.split("");
-                    while (node && (ch = chars.shift())) {
-                        node = node.children[ch];
-                    }
-                    if (node && chars.length === 0) {
-                        ids = node.ids.slice(0);
-                        matches = matches ? getIntersection(matches, ids) : ids;
-                    } else {
-                        matches = [];
-                        return false;
-                    }
-                });
-                return matches ? _.map(unique(matches), function(id) {
-                    return that.datums[id];
-                }) : [];
-            },
-            reset: function reset() {
-                this.datums = [];
-                this.trie = newNode();
-            },
-            serialize: function serialize() {
-                return {
-                    datums: this.datums,
-                    trie: this.trie
-                };
-            }
-        });
-        return SearchIndex;
-        function normalizeTokens(tokens) {
-            tokens = _.filter(tokens, function(token) {
-                return !!token;
-            });
-            tokens = _.map(tokens, function(token) {
-                return token.toLowerCase();
-            });
-            return tokens;
-        }
-        function newNode() {
-            return {
-                ids: [],
-                children: {}
-            };
-        }
-        function unique(array) {
-            var seen = {}, uniques = [];
-            for (var i = 0, len = array.length; i < len; i++) {
-                if (!seen[array[i]]) {
-                    seen[array[i]] = true;
-                    uniques.push(array[i]);
-                }
-            }
-            return uniques;
-        }
-        function getIntersection(arrayA, arrayB) {
-            var ai = 0, bi = 0, intersection = [];
-            arrayA = arrayA.sort(compare);
-            arrayB = arrayB.sort(compare);
-            var lenArrayA = arrayA.length, lenArrayB = arrayB.length;
-            while (ai < lenArrayA && bi < lenArrayB) {
-                if (arrayA[ai] < arrayB[bi]) {
-                    ai++;
-                } else if (arrayA[ai] > arrayB[bi]) {
-                    bi++;
-                } else {
-                    intersection.push(arrayA[ai]);
-                    ai++;
-                    bi++;
-                }
-            }
-            return intersection;
-            function compare(a, b) {
-                return a - b;
+            if (Array.isArray(value)) {
+                result.push.apply(result, value);
+            } else {
+                result.push(value);
             }
         }
-    }();
-    var oParser = function() {
-        "use strict";
-        return {
-            local: getLocal,
-            prefetch: getPrefetch,
-            remote: getRemote
-        };
-        function getLocal(o) {
-            return o.local || null;
-        }
-        function getPrefetch(o) {
-            var prefetch, defaults;
-            defaults = {
-                url: null,
-                thumbprint: "",
-                ttl: 24 * 60 * 60 * 1e3,
-                filter: null,
-                ajax: {}
-            };
-            if (prefetch = o.prefetch || null) {
-                prefetch = _.isString(prefetch) ? {
-                    url: prefetch
-                } : prefetch;
-                prefetch = _.mixin(defaults, prefetch);
-                prefetch.thumbprint = VERSION + prefetch.thumbprint;
-                prefetch.ajax.type = prefetch.ajax.type || "GET";
-                prefetch.ajax.dataType = prefetch.ajax.dataType || "json";
-                !prefetch.url && $.error("prefetch requires url to be set");
+        return result;
+    };
+    _.mixin = function(target) {
+        var i, source, key;
+        for (i = 1; i < arguments.length; i++) {
+            source = arguments[i];
+            if (!source) {
+                continue;
             }
-            return prefetch;
-        }
-        function getRemote(o) {
-            var remote, defaults;
-            defaults = {
-                url: null,
-                cache: true,
-                wildcard: "%QUERY",
-                replace: null,
-                rateLimitBy: "debounce",
-                rateLimitWait: 300,
-                send: null,
-                filter: null,
-                ajax: {}
-            };
-            if (remote = o.remote || null) {
-                remote = _.isString(remote) ? {
-                    url: remote
-                } : remote;
-                remote = _.mixin(defaults, remote);
-                remote.rateLimiter = /^throttle$/i.test(remote.rateLimitBy) ? byThrottle(remote.rateLimitWait) : byDebounce(remote.rateLimitWait);
-                remote.ajax.type = remote.ajax.type || "GET";
-                remote.ajax.dataType = remote.ajax.dataType || "json";
-                delete remote.rateLimitBy;
-                delete remote.rateLimitWait;
-                !remote.url && $.error("remote requires url to be set");
-            }
-            return remote;
-            function byDebounce(wait) {
-                return function(fn) {
-                    return _.debounce(fn, wait);
-                };
-            }
-            function byThrottle(wait) {
-                return function(fn) {
-                    return _.throttle(fn, wait);
-                };
+            for (key in source) {
+                if (hasOwn(source, key)) {
+                    target[key] = source[key];
+                }
             }
         }
-    }();
-    (function(root) {
-        "use strict";
-        var old, keys;
-        old = root.Bloodhound;
-        keys = {
-            data: "data",
-            protocol: "protocol",
-            thumbprint: "thumbprint"
-        };
-        root.Bloodhound = Bloodhound;
-        function Bloodhound(o) {
-            if (!o || !o.local && !o.prefetch && !o.remote) {
-                $.error("one of local, prefetch, or remote is required");
-            }
-            this.limit = o.limit || 5;
-            this.sorter = getSorter(o.sorter);
-            this.dupDetector = o.dupDetector || ignoreDuplicates;
-            this.local = oParser.local(o);
-            this.prefetch = oParser.prefetch(o);
-            this.remote = oParser.remote(o);
-            this.cacheKey = this.prefetch ? this.prefetch.cacheKey || this.prefetch.url : null;
-            this.index = new SearchIndex({
-                datumTokenizer: o.datumTokenizer,
-                queryTokenizer: o.queryTokenizer
-            });
-            this.storage = this.cacheKey ? new PersistentStorage(this.cacheKey) : null;
-        }
-        Bloodhound.noConflict = function noConflict() {
-            root.Bloodhound = old;
-            return Bloodhound;
-        };
-        Bloodhound.tokenizers = tokenizers;
-        _.mixin(Bloodhound.prototype, {
-            _loadPrefetch: function loadPrefetch(o) {
-                var that = this, serialized, deferred;
-                if (serialized = this._readFromStorage(o.thumbprint)) {
-                    this.index.bootstrap(serialized);
-                    deferred = $.Deferred().resolve();
-                } else {
-                    deferred = $.ajax(o.url, o.ajax).done(handlePrefetchResponse);
-                }
-                return deferred;
-                function handlePrefetchResponse(resp) {
-                    that.clear();
-                    that.add(o.filter ? o.filter(resp) : resp);
-                    that._saveToStorage(that.index.serialize(), o.thumbprint, o.ttl);
-                }
-            },
-            _getFromRemote: function getFromRemote(query, cb) {
-                var that = this, url, uriEncodedQuery;
-                if (!this.transport) {
-                    return;
-                }
-                query = query || "";
-                uriEncodedQuery = encodeURIComponent(query);
-                url = this.remote.replace ? this.remote.replace(this.remote.url, query) : this.remote.url.replace(this.remote.wildcard, uriEncodedQuery);
-                return this.transport.get(url, this.remote.ajax, handleRemoteResponse);
-                function handleRemoteResponse(err, resp) {
-                    err ? cb([]) : cb(that.remote.filter ? that.remote.filter(resp) : resp);
-                }
-            },
-            _cancelLastRemoteRequest: function cancelLastRemoteRequest() {
-                this.transport && this.transport.cancel();
-            },
-            _saveToStorage: function saveToStorage(data, thumbprint, ttl) {
-                if (this.storage) {
-                    this.storage.set(keys.data, data, ttl);
-                    this.storage.set(keys.protocol, location.protocol, ttl);
-                    this.storage.set(keys.thumbprint, thumbprint, ttl);
-                }
-            },
-            _readFromStorage: function readFromStorage(thumbprint) {
-                var stored = {}, isExpired;
-                if (this.storage) {
-                    stored.data = this.storage.get(keys.data);
-                    stored.protocol = this.storage.get(keys.protocol);
-                    stored.thumbprint = this.storage.get(keys.thumbprint);
-                }
-                isExpired = stored.thumbprint !== thumbprint || stored.protocol !== location.protocol;
-                return stored.data && !isExpired ? stored.data : null;
-            },
-            _initialize: function initialize() {
-                var that = this, local = this.local, deferred;
-                deferred = this.prefetch ? this._loadPrefetch(this.prefetch) : $.Deferred().resolve();
-                local && deferred.done(addLocalToIndex);
-                this.transport = this.remote ? new Transport(this.remote) : null;
-                return this.initPromise = deferred.promise();
-                function addLocalToIndex() {
-                    that.add(_.isFunction(local) ? local() : local);
-                }
-            },
-            initialize: function initialize(force) {
-                return !this.initPromise || force ? this._initialize() : this.initPromise;
-            },
-            add: function add(data) {
-                this.index.add(data);
-            },
-            get: function get(query, cb) {
-                var that = this, matches = [], cacheHit = false;
-                matches = this.index.get(query);
-                matches = this.sorter(matches).slice(0, this.limit);
-                matches.length < this.limit ? cacheHit = this._getFromRemote(query, returnRemoteMatches) : this._cancelLastRemoteRequest();
-                if (!cacheHit) {
-                    (matches.length > 0 || !this.transport) && cb && cb(matches);
-                }
-                function returnRemoteMatches(remoteMatches) {
-                    var matchesWithBackfill = matches.slice(0);
-                    _.each(remoteMatches, function(remoteMatch) {
-                        var isDuplicate;
-                        isDuplicate = _.some(matchesWithBackfill, function(match) {
-                            return that.dupDetector(remoteMatch, match);
-                        });
-                        !isDuplicate && matchesWithBackfill.push(remoteMatch);
-                        return matchesWithBackfill.length < that.limit;
-                    });
-                    cb && cb(that.sorter(matchesWithBackfill));
-                }
-            },
-            clear: function clear() {
-                this.index.reset();
-            },
-            clearPrefetchCache: function clearPrefetchCache() {
-                this.storage && this.storage.clear();
-            },
-            clearRemoteCache: function clearRemoteCache() {
-                this.transport && Transport.resetCache();
-            },
-            ttAdapter: function ttAdapter() {
-                return _.bind(this.get, this);
-            }
-        });
-        return Bloodhound;
-        function getSorter(sortFn) {
-            return _.isFunction(sortFn) ? sort : noSort;
-            function sort(array) {
-                return array.sort(sortFn);
-            }
-            function noSort(array) {
-                return array;
+        return target;
+    };
+    function error(message) {
+        throw new Error(message);
+    }
+    function assignStyle(el, styles) {
+        for (var key in styles) {
+            if (hasOwn(styles, key)) {
+                el.style[key] = styles[key];
             }
         }
-        function ignoreDuplicates() {
-            return false;
+    }
+    function setHtml(el, html) {
+        if (typeof html === "string") {
+            el.innerHTML = html;
+        } else if (html) {
+            el.appendChild(html);
         }
-    })(globalThis); // NOTE: Patched for ESM
+    }
+    function parseHtml(html) {
+        var container = document.createElement("div");
+        container.innerHTML = html;
+        return container.firstChild;
+    }
+    function nodesFromHtml(html) {
+        var container = document.createElement("div");
+        container.innerHTML = html;
+        return Array.prototype.slice.call(container.childNodes);
+    }
+    function prependHtml(el, html) {
+        var nodes = nodesFromHtml(html);
+        var first = el.firstChild;
+        for (var i = 0; i < nodes.length; i++) {
+            el.insertBefore(nodes[i], first);
+        }
+    }
+    function appendHtml(el, html) {
+        var nodes = nodesFromHtml(html);
+        for (var i = 0; i < nodes.length; i++) {
+            el.appendChild(nodes[i]);
+        }
+    }
+    function closestWithClass(el, className, boundary) {
+        while (el && el !== boundary) {
+            if (el.nodeType === 1 && (" " + el.className + " ").indexOf(" " + className + " ") !== -1) {
+                return el;
+            }
+            el = el.parentNode;
+        }
+        return null;
+    }
     var html = function() {
         return {
             wrapper: '<span class="twitter-typeahead"></span>',
@@ -800,14 +248,47 @@
         var namespace = "typeahead:";
         function EventBus(o) {
             if (!o || !o.el) {
-                $.error("EventBus initialized without el");
+                error("EventBus initialized without el");
             }
-            this.$el = $(o.el);
+            this.el = o.el;
+            this.listeners = {};
         }
         _.mixin(EventBus.prototype, {
             trigger: function(type) {
                 var args = [].slice.call(arguments, 1);
-                this.$el.trigger(namespace + type, args);
+                var event;
+                if (typeof CustomEvent === "function") {
+                    event = new CustomEvent(namespace + type, {
+                        detail: args
+                    });
+                } else {
+                    event = document.createEvent("CustomEvent");
+                    event.initCustomEvent(namespace + type, false, false, args);
+                }
+                this.el.dispatchEvent(event);
+            },
+            on: function(type, cb, context) {
+                var that = this;
+                var eventName = namespace + type;
+                var listener = function(event) {
+                    cb.apply(context || that.el, [ event ].concat(event.detail || []));
+                };
+                this.listeners[eventName] = this.listeners[eventName] || [];
+                this.listeners[eventName].push({
+                    cb: cb,
+                    listener: listener
+                });
+                this.el.addEventListener(eventName, listener);
+                return this;
+            },
+            off: function(type) {
+                var eventName = namespace + type;
+                var entries = this.listeners[eventName] || [];
+                for (var i = 0; i < entries.length; i++) {
+                    this.el.removeEventListener(eventName, entries[i].listener);
+                }
+                delete this.listeners[eventName];
+                return this;
             }
         });
         return EventBus;
@@ -953,7 +434,7 @@
             regexStr = wordsOnly ? "\\b(" + escapedPatterns.join("|") + ")\\b" : "(" + escapedPatterns.join("|") + ")";
             return caseSensitive ? new RegExp(regexStr) : new RegExp(regexStr, "i");
         }
-    }(window.document);
+    }(typeof document !== "undefined" ? document : null);
     var Input = function() {
         "use strict";
         var specialKeyCodeMap;
@@ -967,32 +448,43 @@
             40: "down"
         };
         function Input(o) {
-            var that = this, onBlur, onFocus, onKeydown, onInput;
+            var that = this, onBlur, onFocus, onKeydown, onInput, onFallbackInput;
             o = o || {};
             if (!o.input) {
-                $.error("input is missing");
+                error("input is missing");
             }
             onBlur = _.bind(this._onBlur, this);
             onFocus = _.bind(this._onFocus, this);
             onKeydown = _.bind(this._onKeydown, this);
             onInput = _.bind(this._onInput, this);
-            this.$hint = $(o.hint);
-            this.$input = $(o.input).on("blur.tt", onBlur).on("focus.tt", onFocus).on("keydown.tt", onKeydown);
-            if (this.$hint.length === 0) {
+            this.hint = o.hint || null;
+            this.input = o.input;
+            this.listeners = [];
+            this.input.addEventListener("blur", onBlur);
+            this.input.addEventListener("focus", onFocus);
+            this.input.addEventListener("keydown", onKeydown);
+            this.listeners.push([ "blur", onBlur ], [ "focus", onFocus ], [ "keydown", onKeydown ]);
+            if (!this.hint) {
                 this.setHint = this.getHint = this.clearHint = this.clearHintIfInvalid = _.noop;
             }
             if (!_.isMsie()) {
-                this.$input.on("input.tt", onInput);
+                this.input.addEventListener("input", onInput);
+                this.listeners.push([ "input", onInput ]);
             } else {
-                this.$input.on("keydown.tt keypress.tt cut.tt paste.tt", function($e) {
-                    if (specialKeyCodeMap[$e.which || $e.keyCode]) {
+                onFallbackInput = function(e) {
+                    if (specialKeyCodeMap[e.which || e.keyCode]) {
                         return;
                     }
-                    _.defer(_.bind(that._onInput, that, $e));
-                });
+                    _.defer(_.bind(that._onInput, that, e));
+                };
+                this.input.addEventListener("keydown", onFallbackInput);
+                this.input.addEventListener("keypress", onFallbackInput);
+                this.input.addEventListener("cut", onFallbackInput);
+                this.input.addEventListener("paste", onFallbackInput);
+                this.listeners.push([ "keydown", onFallbackInput ], [ "keypress", onFallbackInput ], [ "cut", onFallbackInput ], [ "paste", onFallbackInput ]);
             }
-            this.query = this.$input.val();
-            this.$overflowHelper = buildOverflowHelper(this.$input);
+            this.query = this.input.value;
+            this.overflowHelper = buildOverflowHelper(this.input);
         }
         Input.normalizeQuery = function(str) {
             return (str || "").replace(/^\s*/g, "").replace(/\s{2,}/g, " ");
@@ -1005,40 +497,40 @@
             _onFocus: function onFocus() {
                 this.trigger("focused");
             },
-            _onKeydown: function onKeydown($e) {
-                var keyName = specialKeyCodeMap[$e.which || $e.keyCode];
-                this._managePreventDefault(keyName, $e);
-                if (keyName && this._shouldTrigger(keyName, $e)) {
-                    this.trigger(keyName + "Keyed", $e);
+            _onKeydown: function onKeydown(e) {
+                var keyName = specialKeyCodeMap[e.which || e.keyCode];
+                this._managePreventDefault(keyName, e);
+                if (keyName && this._shouldTrigger(keyName, e)) {
+                    this.trigger(keyName + "Keyed", e);
                 }
             },
             _onInput: function onInput() {
                 this._checkInputValue();
             },
-            _managePreventDefault: function managePreventDefault(keyName, $e) {
+            _managePreventDefault: function managePreventDefault(keyName, e) {
                 var preventDefault, hintValue, inputValue;
                 switch (keyName) {
                   case "tab":
                     hintValue = this.getHint();
                     inputValue = this.getInputValue();
-                    preventDefault = hintValue && hintValue !== inputValue && !withModifier($e);
+                    preventDefault = hintValue && hintValue !== inputValue && !withModifier(e);
                     break;
 
                   case "up":
                   case "down":
-                    preventDefault = !withModifier($e);
+                    preventDefault = !withModifier(e);
                     break;
 
                   default:
                     preventDefault = false;
                 }
-                preventDefault && $e.preventDefault();
+                preventDefault && e.preventDefault();
             },
-            _shouldTrigger: function shouldTrigger(keyName, $e) {
+            _shouldTrigger: function shouldTrigger(keyName, e) {
                 var trigger;
                 switch (keyName) {
                   case "tab":
-                    trigger = !withModifier($e);
+                    trigger = !withModifier(e);
                     break;
 
                   default:
@@ -1059,10 +551,10 @@
                 }
             },
             focus: function focus() {
-                this.$input.focus();
+                this.input.focus();
             },
             blur: function blur() {
-                this.$input.blur();
+                this.input.blur();
             },
             getQuery: function getQuery() {
                 return this.query;
@@ -1071,20 +563,22 @@
                 this.query = query;
             },
             getInputValue: function getInputValue() {
-                return this.$input.val();
+                return this.input.value;
             },
             setInputValue: function setInputValue(value, silent) {
-                this.$input.val(value);
+                this.input.value = value;
                 silent ? this.clearHint() : this._checkInputValue();
             },
             resetInputValue: function resetInputValue() {
                 this.setInputValue(this.query, true);
             },
             getHint: function getHint() {
-                return this.$hint.val();
+                return this.hint ? this.hint.value : "";
             },
             setHint: function setHint(value) {
-                this.$hint.val(value);
+                if (this.hint) {
+                    this.hint.value = value;
+                }
             },
             clearHint: function clearHint() {
                 this.setHint("");
@@ -1098,17 +592,17 @@
                 !isValid && this.clearHint();
             },
             getLanguageDirection: function getLanguageDirection() {
-                return (this.$input.css("direction") || "ltr").toLowerCase();
+                return (getComputedStyle(this.input).direction || "ltr").toLowerCase();
             },
             hasOverflow: function hasOverflow() {
-                var constraint = this.$input.width() - 2;
-                this.$overflowHelper.text(this.getInputValue());
-                return this.$overflowHelper.width() >= constraint;
+                var constraint = this.input.clientWidth - 2;
+                this.overflowHelper.textContent = this.getInputValue();
+                return this.overflowHelper.getBoundingClientRect().width >= constraint;
             },
             isCursorAtEnd: function() {
                 var valueLength, selectionStart, range;
-                valueLength = this.$input.val().length;
-                selectionStart = this.$input[0].selectionStart;
+                valueLength = this.input.value.length;
+                selectionStart = this.input.selectionStart;
                 if (_.isNumber(selectionStart)) {
                     return selectionStart === valueLength;
                 } else if (document.selection) {
@@ -1119,47 +613,56 @@
                 return true;
             },
             destroy: function destroy() {
-                this.$hint.off(".tt");
-                this.$input.off(".tt");
-                this.$hint = this.$input = this.$overflowHelper = null;
+                var i;
+                for (i = 0; i < this.listeners.length; i++) {
+                    this.input.removeEventListener(this.listeners[i][0], this.listeners[i][1]);
+                }
+                this.listeners = [];
+                if (this.overflowHelper && this.overflowHelper.parentNode) {
+                    this.overflowHelper.parentNode.removeChild(this.overflowHelper);
+                }
+                this.hint = this.input = this.overflowHelper = null;
             }
         });
         return Input;
-        function buildOverflowHelper($input) {
-            return $('<pre aria-hidden="true"></pre>').css({
-                position: "absolute",
-                visibility: "hidden",
-                whiteSpace: "pre",
-                fontFamily: $input.css("font-family"),
-                fontSize: $input.css("font-size"),
-                fontStyle: $input.css("font-style"),
-                fontVariant: $input.css("font-variant"),
-                fontWeight: $input.css("font-weight"),
-                wordSpacing: $input.css("word-spacing"),
-                letterSpacing: $input.css("letter-spacing"),
-                textIndent: $input.css("text-indent"),
-                textRendering: $input.css("text-rendering"),
-                textTransform: $input.css("text-transform")
-            }).insertAfter($input);
+        function buildOverflowHelper(input) {
+            var helper = document.createElement("pre");
+            var style = getComputedStyle(input);
+            helper.setAttribute("aria-hidden", "true");
+            helper.style.position = "absolute";
+            helper.style.visibility = "hidden";
+            helper.style.whiteSpace = "pre";
+            helper.style.fontFamily = style.fontFamily;
+            helper.style.fontSize = style.fontSize;
+            helper.style.fontStyle = style.fontStyle;
+            helper.style.fontVariant = style.fontVariant;
+            helper.style.fontWeight = style.fontWeight;
+            helper.style.wordSpacing = style.wordSpacing;
+            helper.style.letterSpacing = style.letterSpacing;
+            helper.style.textIndent = style.textIndent;
+            helper.style.textRendering = style.textRendering;
+            helper.style.textTransform = style.textTransform;
+            input.parentNode.insertBefore(helper, input.nextSibling);
+            return helper;
         }
         function areQueriesEquivalent(a, b) {
             return Input.normalizeQuery(a) === Input.normalizeQuery(b);
         }
-        function withModifier($e) {
-            return $e.altKey || $e.ctrlKey || $e.metaKey || $e.shiftKey;
+        function withModifier(e) {
+            return e.altKey || e.ctrlKey || e.metaKey || e.shiftKey;
         }
     }();
     var Dataset = function() {
         "use strict";
-        var datasetKey = "ttDataset", valueKey = "ttValue", datumKey = "ttDatum";
+        var datasetKey = "__ttDataset", valueKey = "__ttValue", datumKey = "__ttDatum";
         function Dataset(o) {
             o = o || {};
             o.templates = o.templates || {};
             if (!o.source) {
-                $.error("missing source");
+                error("missing source");
             }
             if (o.name && !isValidName(o.name)) {
-                $.error("invalid dataset name: " + o.name);
+                error("invalid dataset name: " + o.name);
             }
             this.query = null;
             this.highlight = !!o.highlight;
@@ -1167,29 +670,35 @@
             this.source = o.source;
             this.displayFn = getDisplayFn(o.display || o.displayKey);
             this.templates = getTemplates(o.templates, this.displayFn);
-            this.$el = $(html.dataset.replace("%CLASS%", this.name));
+            this.el = parseHtml(html.dataset.replace("%CLASS%", this.name));
         }
         Dataset.extractDatasetName = function extractDatasetName(el) {
-            return $(el).data(datasetKey);
+            return el ? el[datasetKey] : undefined;
         };
         Dataset.extractValue = function extractDatum(el) {
-            return $(el).data(valueKey);
+            return el ? el[valueKey] : undefined;
         };
         Dataset.extractDatum = function extractDatum(el) {
-            return $(el).data(datumKey);
+            return el ? el[datumKey] : undefined;
         };
         _.mixin(Dataset.prototype, EventEmitter, {
             _render: function render(query, suggestions) {
-                if (!this.$el) {
+                if (!this.el) {
                     return;
                 }
                 var that = this, hasSuggestions;
-                this.$el.empty();
+                while (this.el.firstChild) {
+                    this.el.removeChild(this.el.firstChild);
+                }
                 hasSuggestions = suggestions && suggestions.length;
                 if (!hasSuggestions && this.templates.empty) {
-                    this.$el.html(getEmptyHtml()).prepend(that.templates.header ? getHeaderHtml() : null).append(that.templates.footer ? getFooterHtml() : null);
+                    setHtml(this.el, getEmptyHtml());
+                    this.templates.header && prependHtml(this.el, getHeaderHtml());
+                    this.templates.footer && appendHtml(this.el, getFooterHtml());
                 } else if (hasSuggestions) {
-                    this.$el.html(getSuggestionsHtml()).prepend(that.templates.header ? getHeaderHtml() : null).append(that.templates.footer ? getFooterHtml() : null);
+                    setHtml(this.el, getSuggestionsHtml());
+                    this.templates.header && prependHtml(this.el, getHeaderHtml());
+                    this.templates.footer && appendHtml(this.el, getFooterHtml());
                 }
                 this.trigger("rendered");
                 function getEmptyHtml() {
@@ -1199,23 +708,30 @@
                     });
                 }
                 function getSuggestionsHtml() {
-                    var $suggestions, nodes;
-                    $suggestions = $(html.suggestions).css(css.suggestions);
+                    var suggestionsEl = parseHtml(html.suggestions), nodes;
+                    assignStyle(suggestionsEl, css.suggestions);
                     nodes = _.map(suggestions, getSuggestionNode);
-                    $suggestions.append.apply($suggestions, nodes);
+                    for (var i = 0; i < nodes.length; i++) {
+                        suggestionsEl.appendChild(nodes[i]);
+                    }
                     that.highlight && highlight({
                         className: "tt-highlight",
-                        node: $suggestions[0],
+                        node: suggestionsEl,
                         pattern: query
                     });
-                    return $suggestions;
+                    return suggestionsEl;
                     function getSuggestionNode(suggestion) {
-                        var $el;
-                        $el = $(html.suggestion).append(that.templates.suggestion(suggestion)).data(datasetKey, that.name).data(valueKey, that.displayFn(suggestion)).data(datumKey, suggestion);
-                        $el.children().each(function() {
-                            $(this).css(css.suggestionChild);
-                        });
-                        return $el;
+                        var el = parseHtml(html.suggestion);
+                        var children, i;
+                        setHtml(el, that.templates.suggestion(suggestion));
+                        el[datasetKey] = that.name;
+                        el[valueKey] = that.displayFn(suggestion);
+                        el[datumKey] = suggestion;
+                        children = el.children;
+                        for (i = 0; i < children.length; i++) {
+                            assignStyle(children[i], css.suggestionChild);
+                        }
+                        return el;
                     }
                 }
                 function getHeaderHtml() {
@@ -1232,7 +748,7 @@
                 }
             },
             getRoot: function getRoot() {
-                return this.$el;
+                return this.el;
             },
             update: function update(query) {
                 var that = this;
@@ -1250,14 +766,19 @@
             },
             clear: function clear() {
                 this.cancel();
-                this.$el.empty();
+                if (!this.el) {
+                    return;
+                }
+                while (this.el.firstChild) {
+                    this.el.removeChild(this.el.firstChild);
+                }
                 this.trigger("rendered");
             },
             isEmpty: function isEmpty() {
-                return this.$el.is(":empty");
+                return !this.el || !this.el.firstChild;
             },
             destroy: function destroy() {
-                this.$el = null;
+                this.el = null;
             }
         });
         return Dataset;
@@ -1286,33 +807,48 @@
     var Dropdown = function() {
         "use strict";
         function Dropdown(o) {
-            var that = this, onSuggestionClick, onSuggestionMouseEnter, onSuggestionMouseLeave;
+            var that = this;
             o = o || {};
             if (!o.menu) {
-                $.error("menu is required");
+                error("menu is required");
             }
             this.isOpen = false;
             this.isEmpty = true;
+            this.hoveredSuggestion = null;
             this.datasets = _.map(o.datasets, initializeDataset);
-            onSuggestionClick = _.bind(this._onSuggestionClick, this);
-            onSuggestionMouseEnter = _.bind(this._onSuggestionMouseEnter, this);
-            onSuggestionMouseLeave = _.bind(this._onSuggestionMouseLeave, this);
-            this.$menu = $(o.menu).on("click.tt", ".tt-suggestion", onSuggestionClick).on("mouseenter.tt", ".tt-suggestion", onSuggestionMouseEnter).on("mouseleave.tt", ".tt-suggestion", onSuggestionMouseLeave);
+            this.menu = o.menu;
+            this._onClick = _.bind(this._onSuggestionClick, this);
+            this._onMouseOver = _.bind(this._onSuggestionMouseEnter, this);
+            this._onMouseOut = _.bind(this._onSuggestionMouseLeave, this);
+            this.menu.addEventListener("click", this._onClick);
+            this.menu.addEventListener("mouseover", this._onMouseOver);
+            this.menu.addEventListener("mouseout", this._onMouseOut);
             _.each(this.datasets, function(dataset) {
-                that.$menu.append(dataset.getRoot());
+                that.menu.appendChild(dataset.getRoot());
                 dataset.onSync("rendered", that._onRendered, that);
             });
         }
         _.mixin(Dropdown.prototype, EventEmitter, {
-            _onSuggestionClick: function onSuggestionClick($e) {
-                this.trigger("suggestionClicked", $($e.currentTarget));
+            _onSuggestionClick: function onSuggestionClick(e) {
+                var suggestion = closestWithClass(e.target, "tt-suggestion", this.menu);
+                if (suggestion) {
+                    this.trigger("suggestionClicked", suggestion);
+                }
             },
-            _onSuggestionMouseEnter: function onSuggestionMouseEnter($e) {
-                this._removeCursor();
-                this._setCursor($($e.currentTarget), true);
+            _onSuggestionMouseEnter: function onSuggestionMouseEnter(e) {
+                var suggestion = closestWithClass(e.target, "tt-suggestion", this.menu);
+                if (suggestion && suggestion !== this.hoveredSuggestion) {
+                    this.hoveredSuggestion = suggestion;
+                    this._removeCursor();
+                    this._setCursor(suggestion, true);
+                }
             },
-            _onSuggestionMouseLeave: function onSuggestionMouseLeave() {
-                this._removeCursor();
+            _onSuggestionMouseLeave: function onSuggestionMouseLeave(e) {
+                var suggestion = closestWithClass(e.relatedTarget, "tt-suggestion", this.menu);
+                if (!suggestion) {
+                    this.hoveredSuggestion = null;
+                    this._removeCursor();
+                }
             },
             _onRendered: function onRendered() {
                 this.isEmpty = _.every(this.datasets, isDatasetEmpty);
@@ -1323,53 +859,65 @@
                 }
             },
             _hide: function() {
-                this.$menu.hide();
+                this.menu.style.display = "none";
             },
             _show: function() {
-                this.$menu.css("display", "block");
+                this.menu.style.display = "block";
             },
             _getSuggestions: function getSuggestions() {
-                return this.$menu.find(".tt-suggestion");
+                if (!this.menu) {
+                    return [];
+                }
+                return Array.prototype.slice.call(this.menu.querySelectorAll(".tt-suggestion"));
             },
             _getCursor: function getCursor() {
-                return this.$menu.find(".tt-cursor").first();
+                return this.menu ? this.menu.querySelector(".tt-cursor") : null;
             },
-            _setCursor: function setCursor($el, silent) {
-                $el.first().addClass("tt-cursor");
+            _setCursor: function setCursor(el, silent) {
+                if (!el) {
+                    return;
+                }
+                el.classList.add("tt-cursor");
                 !silent && this.trigger("cursorMoved");
             },
             _removeCursor: function removeCursor() {
-                this._getCursor().removeClass("tt-cursor");
+                var cursor = this._getCursor();
+                if (cursor) {
+                    cursor.classList.remove("tt-cursor");
+                }
             },
             _moveCursor: function moveCursor(increment) {
-                var $suggestions, $oldCursor, newCursorIndex, $newCursor;
+                var suggestions, oldCursor, newCursorIndex, newCursor;
                 if (!this.isOpen) {
                     return;
                 }
-                $oldCursor = this._getCursor();
-                $suggestions = this._getSuggestions();
+                oldCursor = this._getCursor();
+                suggestions = this._getSuggestions();
                 this._removeCursor();
-                newCursorIndex = $suggestions.index($oldCursor) + increment;
-                newCursorIndex = (newCursorIndex + 1) % ($suggestions.length + 1) - 1;
+                newCursorIndex = suggestions.indexOf(oldCursor) + increment;
+                newCursorIndex = (newCursorIndex + 1) % (suggestions.length + 1) - 1;
                 if (newCursorIndex === -1) {
                     this.trigger("cursorRemoved");
                     return;
                 } else if (newCursorIndex < -1) {
-                    newCursorIndex = $suggestions.length - 1;
+                    newCursorIndex = suggestions.length - 1;
                 }
-                this._setCursor($newCursor = $suggestions.eq(newCursorIndex));
-                this._ensureVisible($newCursor);
+                newCursor = suggestions[newCursorIndex];
+                this._setCursor(newCursor);
+                this._ensureVisible(newCursor);
             },
-            _ensureVisible: function ensureVisible($el) {
-                var elTop, elBottom, menuScrollTop, menuHeight;
-                elTop = $el.position().top;
-                elBottom = elTop + $el.outerHeight(true);
-                menuScrollTop = this.$menu.scrollTop();
-                menuHeight = this.$menu.height() + parseInt(this.$menu.css("paddingTop"), 10) + parseInt(this.$menu.css("paddingBottom"), 10);
-                if (elTop < 0) {
-                    this.$menu.scrollTop(menuScrollTop + elTop);
-                } else if (menuHeight < elBottom) {
-                    this.$menu.scrollTop(menuScrollTop + (elBottom - menuHeight));
+            _ensureVisible: function ensureVisible(el) {
+                var elRect, menuRect, elTop, elBottom, menuScrollTop, menuHeight;
+                elRect = el.getBoundingClientRect();
+                menuRect = this.menu.getBoundingClientRect();
+                menuScrollTop = this.menu.scrollTop;
+                elTop = elRect.top - menuRect.top + menuScrollTop;
+                elBottom = elTop + elRect.height;
+                menuHeight = this.menu.clientHeight;
+                if (elTop < menuScrollTop) {
+                    this.menu.scrollTop = elTop;
+                } else if (menuScrollTop + menuHeight < elBottom) {
+                    this.menu.scrollTop = elBottom - menuHeight;
                 }
             },
             close: function close() {
@@ -1388,7 +936,7 @@
                 }
             },
             setLanguageDirection: function setLanguageDirection(dir) {
-                this.$menu.css(dir === "ltr" ? css.ltr : css.rtl);
+                assignStyle(this.menu, dir === "ltr" ? css.ltr : css.rtl);
             },
             moveCursorUp: function moveCursorUp() {
                 this._moveCursor(-1);
@@ -1396,22 +944,22 @@
             moveCursorDown: function moveCursorDown() {
                 this._moveCursor(+1);
             },
-            getDatumForSuggestion: function getDatumForSuggestion($el) {
+            getDatumForSuggestion: function getDatumForSuggestion(el) {
                 var datum = null;
-                if ($el.length) {
+                if (el) {
                     datum = {
-                        raw: Dataset.extractDatum($el),
-                        value: Dataset.extractValue($el),
-                        datasetName: Dataset.extractDatasetName($el)
+                        raw: Dataset.extractDatum(el),
+                        value: Dataset.extractValue(el),
+                        datasetName: Dataset.extractDatasetName(el)
                     };
                 }
                 return datum;
             },
             getDatumForCursor: function getDatumForCursor() {
-                return this.getDatumForSuggestion(this._getCursor().first());
+                return this.getDatumForSuggestion(this._getCursor());
             },
             getDatumForTopSuggestion: function getDatumForTopSuggestion() {
-                return this.getDatumForSuggestion(this._getSuggestions().first());
+                return this.getDatumForSuggestion(this._getSuggestions()[0]);
             },
             update: function update(query) {
                 _.each(this.datasets, updateDataset);
@@ -1430,8 +978,10 @@
                 return this.isOpen && !this.isEmpty;
             },
             destroy: function destroy() {
-                this.$menu.off(".tt");
-                this.$menu = null;
+                this.menu.removeEventListener("click", this._onClick);
+                this.menu.removeEventListener("mouseover", this._onMouseOver);
+                this.menu.removeEventListener("mouseout", this._onMouseOut);
+                this.menu = null;
                 _.each(this.datasets, destroyDataset);
                 function destroyDataset(dataset) {
                     dataset.destroy();
@@ -1447,44 +997,50 @@
         "use strict";
         var attrsKey = "ttAttrs";
         function Typeahead(o) {
-            var $menu, $input, $hint;
+            var menu, input, hint, onInputBlur, onMenuMouseDown;
             o = o || {};
             if (!o.input) {
-                $.error("missing input");
+                error("missing input");
             }
             this.isActivated = false;
             this.autoselect = !!o.autoselect;
             this.minLength = _.isNumber(o.minLength) ? o.minLength : 1;
-            this.$node = buildDom(o.input, o.withHint);
-            $menu = this.$node.find(".tt-dropdown-menu");
-            $input = this.$node.find(".tt-input");
-            $hint = this.$node.find(".tt-hint");
-            $input.on("blur.tt", function($e) {
-                var active, isActive, hasActive;
-                active = document.activeElement;
-                isActive = $menu.is(active);
-                hasActive = $menu.has(active).length > 0;
+            this.node = buildDom(o.input, o.withHint);
+            menu = this.node.querySelector(".tt-dropdown-menu");
+            input = this.node.querySelector(".tt-input");
+            hint = this.node.querySelector(".tt-hint");
+            this.menu = menu;
+            this.inputEl = input;
+            this.hintEl = hint;
+            onInputBlur = function(e) {
+                var active = document.activeElement;
+                var isActive = active === menu;
+                var hasActive = menu.contains(active);
                 if (_.isMsie() && (isActive || hasActive)) {
-                    $e.preventDefault();
-                    $e.stopImmediatePropagation();
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
                     _.defer(function() {
-                        $input.focus();
+                        input.focus();
                     });
                 }
-            });
-            $menu.on("mousedown.tt", function($e) {
-                $e.preventDefault();
-            });
+            };
+            onMenuMouseDown = function(e) {
+                e.preventDefault();
+            };
+            this._onInputBlur = onInputBlur;
+            this._onMenuMouseDown = onMenuMouseDown;
+            input.addEventListener("blur", onInputBlur);
+            menu.addEventListener("mousedown", onMenuMouseDown);
             this.eventBus = o.eventBus || new EventBus({
-                el: $input
+                el: input
             });
             this.dropdown = new Dropdown({
-                menu: $menu,
+                menu: menu,
                 datasets: o.datasets
             }).onSync("suggestionClicked", this._onSuggestionClicked, this).onSync("cursorMoved", this._onCursorMoved, this).onSync("cursorRemoved", this._onCursorRemoved, this).onSync("opened", this._onOpened, this).onSync("closed", this._onClosed, this).onAsync("datasetRendered", this._onDatasetRendered, this);
             this.input = new Input({
-                input: $input,
-                hint: $hint
+                input: input,
+                hint: hint
             }).onSync("focused", this._onFocused, this).onSync("blurred", this._onBlurred, this).onSync("enterKeyed", this._onEnterKeyed, this).onSync("tabKeyed", this._onTabKeyed, this).onSync("escKeyed", this._onEscKeyed, this).onSync("upKeyed", this._onUpKeyed, this).onSync("downKeyed", this._onDownKeyed, this).onSync("leftKeyed", this._onLeftKeyed, this).onSync("rightKeyed", this._onRightKeyed, this).onSync("queryChanged", this._onQueryChanged, this).onSync("whitespaceChanged", this._onWhitespaceChanged, this);
             this._setLanguageDirection();
         }
@@ -1505,6 +1061,9 @@
                 this._updateHint();
             },
             _onDatasetRendered: function onDatasetRendered() {
+                if (!this.dropdown) {
+                    return;
+                }
                 this._updateHint();
             },
             _onOpened: function onOpened() {
@@ -1579,7 +1138,7 @@
                 var dir;
                 if (this.dir !== (dir = this.input.getLanguageDirection())) {
                     this.dir = dir;
-                    this.$node.css("direction", dir);
+                    this.node.style.direction = dir;
                     this.dropdown.setLanguageDirection(dir);
                 }
             },
@@ -1636,147 +1195,186 @@
                 return this.input.getQuery();
             },
             destroy: function destroy() {
+                this.inputEl.removeEventListener("blur", this._onInputBlur);
+                this.menu.removeEventListener("mousedown", this._onMenuMouseDown);
                 this.input.destroy();
                 this.dropdown.destroy();
-                destroyDomStructure(this.$node);
-                this.$node = null;
+                destroyDomStructure(this.node);
+                this.node = this.menu = this.inputEl = this.hintEl = null;
             }
         });
         return Typeahead;
         function buildDom(input, withHint) {
-            var $input, $wrapper, $dropdown, $hint;
-            $input = $(input);
-            $wrapper = $(html.wrapper).css(css.wrapper);
-            $dropdown = $(html.dropdown).css(css.dropdown);
-            $hint = $input.clone().css(css.hint).css(getBackgroundStyles($input));
-            $hint.val("").removeData().addClass("tt-hint").removeAttr("id name placeholder required").prop("readonly", true).attr({
-                autocomplete: "off",
-                spellcheck: "false",
-                tabindex: -1
-            });
-            $input.data(attrsKey, {
-                dir: $input.attr("dir"),
-                autocomplete: $input.attr("autocomplete"),
-                spellcheck: $input.attr("spellcheck"),
-                style: $input.attr("style")
-            });
-            $input.addClass("tt-input").attr({
-                autocomplete: "off",
-                spellcheck: false
-            }).css(withHint ? css.input : css.inputWithNoHint);
+            var wrapper, dropdown, hint;
+            wrapper = parseHtml(html.wrapper);
+            assignStyle(wrapper, css.wrapper);
+            dropdown = parseHtml(html.dropdown);
+            assignStyle(dropdown, css.dropdown);
+            if (withHint) {
+                hint = input.cloneNode(false);
+                hint.value = "";
+                assignStyle(hint, css.hint);
+                assignStyle(hint, getBackgroundStyles(input));
+                hint.classList.add("tt-hint");
+                hint.removeAttribute("id");
+                hint.removeAttribute("name");
+                hint.removeAttribute("placeholder");
+                hint.removeAttribute("required");
+                hint.readOnly = true;
+                hint.setAttribute("autocomplete", "off");
+                hint.setAttribute("spellcheck", "false");
+                hint.setAttribute("tabindex", "-1");
+            }
+            input.ttAttrs = {
+                dir: input.hasAttribute("dir") ? input.getAttribute("dir") : undefined,
+                autocomplete: input.hasAttribute("autocomplete") ? input.getAttribute("autocomplete") : undefined,
+                spellcheck: input.hasAttribute("spellcheck") ? input.getAttribute("spellcheck") : undefined,
+                style: input.hasAttribute("style") ? input.getAttribute("style") : undefined
+            };
+            input.classList.add("tt-input");
+            input.setAttribute("autocomplete", "off");
+            input.setAttribute("spellcheck", "false");
+            assignStyle(input, withHint ? css.input : css.inputWithNoHint);
             try {
-                !$input.attr("dir") && $input.attr("dir", "auto");
+                !input.getAttribute("dir") && input.setAttribute("dir", "auto");
             } catch (e) {}
-            return $input.wrap($wrapper).parent().prepend(withHint ? $hint : null).append($dropdown);
+            input.parentNode.insertBefore(wrapper, input);
+            wrapper.appendChild(input);
+            if (hint) {
+                wrapper.insertBefore(hint, input);
+            }
+            wrapper.appendChild(dropdown);
+            return wrapper;
         }
-        function getBackgroundStyles($el) {
+        function getBackgroundStyles(el) {
+            var style = getComputedStyle(el);
             return {
-                backgroundAttachment: $el.css("background-attachment"),
-                backgroundClip: $el.css("background-clip"),
-                backgroundColor: $el.css("background-color"),
-                backgroundImage: $el.css("background-image"),
-                backgroundOrigin: $el.css("background-origin"),
-                backgroundPosition: $el.css("background-position"),
-                backgroundRepeat: $el.css("background-repeat"),
-                backgroundSize: $el.css("background-size")
+                backgroundAttachment: style.backgroundAttachment,
+                backgroundClip: style.backgroundClip,
+                backgroundColor: style.backgroundColor,
+                backgroundImage: style.backgroundImage,
+                backgroundOrigin: style.backgroundOrigin,
+                backgroundPosition: style.backgroundPosition,
+                backgroundRepeat: style.backgroundRepeat,
+                backgroundSize: style.backgroundSize
             };
         }
-        function destroyDomStructure($node) {
-            var $input = $node.find(".tt-input");
-            _.each($input.data(attrsKey), function(val, key) {
-                _.isUndefined(val) ? $input.removeAttr(key) : $input.attr(key, val);
-            });
-            $input.detach().removeData(attrsKey).removeClass("tt-input").insertAfter($node);
-            $node.remove();
+        function destroyDomStructure(node) {
+            var input = node.querySelector(".tt-input");
+            if (input.ttAttrs) {
+                _.each(input.ttAttrs, function(val, key) {
+                    _.isUndefined(val) ? input.removeAttribute(key) : input.setAttribute(key, val);
+                });
+                delete input.ttAttrs;
+            }
+            input.classList.remove("tt-input");
+            node.parentNode.insertBefore(input, node.nextSibling);
+            node.parentNode.removeChild(node);
         }
     }();
     (function() {
         "use strict";
-        var old, typeaheadKey, methods;
-        old = $.fn.typeahead;
-        typeaheadKey = "ttTypeahead";
-        methods = {
-            initialize: function initialize(o, datasets) {
-                datasets = _.isArray(datasets) ? datasets : [].slice.call(arguments, 1);
-                o = o || {};
-                return this.each(attach);
-                function attach() {
-                    var $input = $(this), eventBus, typeahead;
-                    _.each(datasets, function(d) {
-                        d.highlight = !!o.highlight;
-                    });
-                    typeahead = new Typeahead({
-                        input: $input,
-                        eventBus: eventBus = new EventBus({
-                            el: $input
-                        }),
-                        withHint: _.isUndefined(o.hint) ? true : !!o.hint,
-                        minLength: o.minLength,
-                        autoselect: o.autoselect,
-                        datasets: datasets
-                    });
-                    $input.data(typeaheadKey, typeahead);
-                }
-            },
-            open: function open() {
-                return this.each(openTypeahead);
-                function openTypeahead() {
-                    var $input = $(this), typeahead;
-                    if (typeahead = $input.data(typeaheadKey)) {
-                        typeahead.open();
+        var typeaheadKey = "ttTypeahead";
+        function typeahead(input, o, datasets) {
+            var eventBus, tt, controller, listeners;
+            datasets = _.isArray(datasets) ? datasets : [].slice.call(arguments, 2);
+            o = o || {};
+            _.each(datasets, function(d) {
+                d.highlight = !!o.highlight;
+            });
+            tt = new Typeahead({
+                input: input,
+                eventBus: eventBus = new EventBus({
+                    el: input
+                }),
+                withHint: _.isUndefined(o.hint) ? true : !!o.hint,
+                minLength: o.minLength,
+                autoselect: o.autoselect,
+                datasets: datasets
+            });
+            input[typeaheadKey] = tt;
+            listeners = [];
+            controller = {
+                on: function(name, handler) {
+                    if (name.indexOf("typeahead:") === 0) {
+                        eventBus.on(name.substring("typeahead:".length), handler);
+                    } else {
+                        input.addEventListener(name, handler);
+                        listeners.push([ name, handler ]);
+                    }
+                    return controller;
+                },
+                off: function(name, handler) {
+                    if (name.indexOf("typeahead:") === 0) {
+                        eventBus.off(name.substring("typeahead:".length));
+                    } else {
+                        input.removeEventListener(name, handler);
+                    }
+                    return controller;
+                },
+                open: function() {
+                    tt.open();
+                    return controller;
+                },
+                close: function() {
+                    tt.close();
+                    return controller;
+                },
+                val: function(newVal) {
+                    if (!arguments.length) {
+                        return tt.getVal();
+                    }
+                    tt.setVal(newVal);
+                    return controller;
+                },
+                destroy: function() {
+                    var i;
+                    for (i = 0; i < listeners.length; i++) {
+                        input.removeEventListener(listeners[i][0], listeners[i][1]);
+                    }
+                    listeners = [];
+                    tt.destroy();
+                    delete input[typeaheadKey];
+                },
+                typeahead: function(method) {
+                    var args = [].slice.call(arguments, 1);
+                    switch (method) {
+                      case "open":
+                        tt.open();
+                        return controller;
+
+                      case "close":
+                        tt.close();
+                        return controller;
+
+                      case "val":
+                        if (!args.length) {
+                            return tt.getVal();
+                        }
+                        tt.setVal(args[0]);
+                        return controller;
+
+                      case "destroy":
+                        controller.destroy();
+                        return controller;
+
+                      default:
+                        return controller;
                     }
                 }
-            },
-            close: function close() {
-                return this.each(closeTypeahead);
-                function closeTypeahead() {
-                    var $input = $(this), typeahead;
-                    if (typeahead = $input.data(typeaheadKey)) {
-                        typeahead.close();
-                    }
-                }
-            },
-            val: function val(newVal) {
-                return !arguments.length ? getVal(this.first()) : this.each(setVal);
-                function setVal() {
-                    var $input = $(this), typeahead;
-                    if (typeahead = $input.data(typeaheadKey)) {
-                        typeahead.setVal(newVal);
-                    }
-                }
-                function getVal($input) {
-                    var typeahead, query;
-                    if (typeahead = $input.data(typeaheadKey)) {
-                        query = typeahead.getVal();
-                    }
-                    return query;
-                }
-            },
-            destroy: function destroy() {
-                return this.each(unattach);
-                function unattach() {
-                    var $input = $(this), typeahead;
-                    if (typeahead = $input.data(typeaheadKey)) {
-                        typeahead.destroy();
-                        $input.removeData(typeaheadKey);
-                    }
-                }
-            }
-        };
-        $.fn.typeahead = function(method) {
-            var tts;
-            if (methods[method] && method !== "initialize") {
-                tts = this.filter(function() {
-                    return !!$(this).data(typeaheadKey);
-                });
-                return methods[method].apply(tts, [].slice.call(arguments, 1));
-            } else {
-                return methods.initialize.apply(this, arguments);
-            }
-        };
-        $.fn.typeahead.noConflict = function noConflict() {
-            $.fn.typeahead = old;
-            return this;
-        };
+            };
+            return controller;
+        }
+        if (typeof globalThis !== "undefined") {
+            globalThis.typeahead = typeahead;
+        }
+        if (typeof module !== "undefined" && module.exports) {
+            module.exports = typeahead;
+        }
+        if (typeof define === "function" && define.amd) {
+            define([], function() {
+                return typeahead;
+            });
+        }
     })();
-})(window.jQuery);
+})(globalThis); // NOTE: Patched for ESM

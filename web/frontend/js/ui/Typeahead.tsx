@@ -3,11 +3,15 @@ import { SearchResultItem } from '../../../shared/client';
 import { loadTypeahead } from '../typeahead';
 import { API } from '../ApiClient';
 
-let $: JQueryStatic | null = null
+async function jq() {
+  return await loadTypeahead()
+}
 
-async function jq(): Promise<JQueryStatic> {
-  $ = await loadTypeahead()
-  return $
+function escapeHTML(html: string): string {
+  return html
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
 }
 
 type TypeaheadSource = (q: string, cb: (result: SearchResultItem[]) => void) => void
@@ -39,7 +43,7 @@ export const searchSource = cachingSource(
 );
 
 export async function init(node: Element, viewOptions: any, sourceOptions: any) {
-  return ((await jq())(node) as any).typeahead(viewOptions, sourceOptions);
+  return (await jq())(node, viewOptions, sourceOptions);
 }
 
 export function initSuggest(node: Element) {
@@ -57,10 +61,12 @@ export function initSuggest(node: Element) {
 
 export const templates = {
   suggestion: function(item: SearchResultItem) {
-    return $!('<div />')
-      .append($!('<span class="title" />').text(item.title))
-      .append(' ')
-      .append($!('<span class="count" />').text(item.recordCount + '명 기록'))
-      .html();
+    return (
+      '<span class="title">' +
+      escapeHTML(item.title) +
+      '</span> <span class="count">' +
+      item.recordCount +
+      '명 기록</span>'
+    );
   },
 };

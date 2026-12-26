@@ -61,9 +61,9 @@ class TitleAutosuggest extends React.Component<{
   private _typeahead: any;
 
   async componentDidMount() {
-    const $ = await loadTypeahead()
-    this._typeahead = ($(this.input.current!) as any)
-      .typeahead(
+    const typeahead = await loadTypeahead()
+    this._typeahead = typeahead(
+        this.input.current!,
         { hint: false },
         {
           source,

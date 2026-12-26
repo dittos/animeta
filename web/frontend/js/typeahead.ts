@@ -1,11 +1,16 @@
-export async function loadTypeahead(): Promise<JQueryStatic> {
-  var $ = (await import('jquery')).default;
-  if (typeof window !== 'undefined') {
-    var _jQuery = window.jQuery;
-    window.jQuery = $;
-    // @ts-ignore
-    await import('./typeahead.bundle.js');
-    window.jQuery = _jQuery;
+type TypeaheadFactory = (node: Element, viewOptions: any, ...datasets: any[]) => any;
+
+let typeaheadPromise: Promise<TypeaheadFactory> | null = null;
+
+export function loadTypeahead(): Promise<TypeaheadFactory> {
+  if (!typeaheadPromise) {
+    typeaheadPromise = import('./typeahead.bundle.js').then(() => {
+      var typeahead = (globalThis as any).typeahead;
+      if (!typeahead) {
+        throw new Error('typeahead failed to initialize');
+      }
+      return typeahead as TypeaheadFactory;
+    });
   }
-  return $
+  return typeaheadPromise;
 }

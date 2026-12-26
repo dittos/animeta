@@ -324,9 +324,6 @@ importers:
       http-proxy:
         specifier: ^1.16.2
         version: 1.18.1
-      jquery:
-        specifier: ^2.1.4
-        version: 2.2.4
       lodash:
         specifier: ^4.17.11
         version: 4.17.21
@@ -397,9 +394,6 @@ importers:
       '@types/csurf':
         specifier: ^1.11.0
         version: 1.11.5
-      '@types/jquery':
-        specifier: ^2.0.56
-        version: 2.0.64
       '@types/lodash':
         specifier: ^4.14.165
         version: 4.14.201
@@ -3039,9 +3033,6 @@ packages:
 
   '@types/jest@29.5.8':
     resolution: {integrity: sha512-fXEFTxMV2Co8ZF5aYFJv+YeA08RTYJfhtN5c9JSv/mFEMe+xxjufCb+PHL+bJcMs/ebPUsBu+UNTEz+ydXrR6g==}
-
-  '@types/jquery@2.0.64':
-    resolution: {integrity: sha512-DqIJN/7O5G69jeeRycXVeja3mu8Ue4fgUv3HwXADqySUTJpD5nKkKBRgwDuTbMaJsDL+4r3YkZUC//GDYk3OwA==}
 
   '@types/js-yaml@4.0.9':
     resolution: {integrity: sha512-k4MGaQl5TGo/iipqb2UDG2UwjXziSWkh0uysQelTlJpX1qGlpUZYm8PnO4DxG1qBomtJUdYJ6qR6xdIah10JLg==}
@@ -12302,8 +12293,6 @@ snapshots:
     dependencies:
       expect: 29.7.0
       pretty-format: 29.7.0
-
-  '@types/jquery@2.0.64': {}
 
   '@types/js-yaml@4.0.9': {}
 
