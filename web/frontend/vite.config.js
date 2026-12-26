@@ -21,7 +21,7 @@ export default defineConfig(({ isSsrBuild }) => ({
     assetsDir: 'build',
   },
   ssr: {
-    noExternal: isSsrBuild,
+    noExternal: isSsrBuild ? true : [/^@mui\//, /^@emotion\//],
   },
   publicDir: 'static',
   experimental: {
