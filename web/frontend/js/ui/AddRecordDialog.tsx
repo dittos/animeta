@@ -2,7 +2,8 @@ import React from 'react';
 import { Modal } from 'react-overlays';
 import { graphql } from '../API';
 import connectTwitter from '../connectTwitter';
-import * as Typeahead from './Typeahead';
+import Typeahead, { TypeaheadHandle } from './Typeahead';
+import { suggestSource, renderSuggestion } from './TypeaheadSources';
 import { Switch, SwitchItem } from './Switch';
 import LoginDialog from './LoginDialog';
 import { StatusInput } from './StatusInput';
@@ -64,7 +65,7 @@ type AddRecordState = {
 };
 
 class AddRecord<T> extends React.Component<AddRecordProps<T>, AddRecordState> {
-  private _titleEl: HTMLInputElement | null = null;
+  private _titleEl: TypeaheadHandle | null = null;
 
   constructor(props: AddRecordProps<T>) {
     super(props);
@@ -102,7 +103,12 @@ class AddRecord<T> extends React.Component<AddRecordProps<T>, AddRecordState> {
           <form className={Styles.form} onSubmit={this._onSubmit}>
             <div className={Styles.field}>
               <label>작품명</label>
-              <input ref={el => this._titleEl = el} defaultValue={this.props.initialTitle} />
+              <Typeahead
+                ref={el => this._titleEl = el}
+                defaultValue={this.props.initialTitle}
+                source={suggestSource}
+                renderSuggestion={renderSuggestion}
+              />
             </div>
             <div className={Styles.field}>
               <label>감상 상태</label>
@@ -213,7 +219,7 @@ class AddRecord<T> extends React.Component<AddRecordProps<T>, AddRecordState> {
     this.setState({ isRequesting: true });
     setLastPublishTwitter(this.state.publishTwitter);
     graphql(this.props.createRecordMutation, {input: {
-      title: this._titleEl!.value,
+      title: this._titleEl!.getValue(),
       statusType: this.state.statusType,
       status: this.state.status,
       categoryId: this.state.selectedCategoryId !== '' ? this.state.selectedCategoryId : null,
@@ -239,15 +245,9 @@ class AddRecord<T> extends React.Component<AddRecordProps<T>, AddRecordState> {
       return;
     }
     this.setState({ currentUser }, () => {
-      // FIXME
-      setTimeout(() => {
-        if (this._titleEl) {
-          Typeahead.initSuggest(this._titleEl);
-          if (!this.props.initialTitle) {
-            this._titleEl.focus();
-          }
-        }
-      }, 10);
+      if (this._titleEl && !this.props.initialTitle) {
+        this._titleEl.focus();
+      }
     });
   }
 }

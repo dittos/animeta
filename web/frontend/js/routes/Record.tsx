@@ -5,7 +5,8 @@ import { Link } from 'nuri';
 import * as util from '../util';
 import { TimeAgo } from '../ui/TimeAgo';
 import { PostComposer, PostComposerResult } from '../ui/PostComposer';
-import * as Typeahead from '../ui/Typeahead';
+import Typeahead, { TypeaheadHandle } from '../ui/Typeahead';
+import { suggestSource, renderSuggestion } from '../ui/TypeaheadSources';
 import PostComment from '../ui/PostComment';
 import Styles from '../ui/RecordDetail.module.less';
 import connectTwitter from '../connectTwitter';
@@ -33,21 +34,18 @@ type TitleEditViewProps = {
 };
 
 class TitleEditView extends React.Component<TitleEditViewProps> {
-  titleInput = React.createRef<HTMLInputElement>();
-
-  async componentDidMount() {
-    var typeahead = await Typeahead.initSuggest(this.titleInput.current!);
-    typeahead.on('keypress', (event: KeyboardEvent) => {
-      if (event.keyCode == 13) {
-        this._onSave();
-      }
-    });
-  }
+  titleInput = React.createRef<TypeaheadHandle>();
 
   render() {
     return (
       <div className={Styles.titleForm}>
-        <input ref={this.titleInput} defaultValue={this.props.originalTitle} />
+        <Typeahead
+          ref={this.titleInput}
+          defaultValue={this.props.originalTitle}
+          source={suggestSource}
+          renderSuggestion={renderSuggestion}
+          onKeyDown={this._onKeyDown}
+        />
         <button onClick={this._onSave}>저장</button>{' '}
         <a href="#" onClick={this._onCancel}>
           취소
@@ -56,8 +54,14 @@ class TitleEditView extends React.Component<TitleEditViewProps> {
     );
   }
 
+  _onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' && !event.defaultPrevented) {
+      this._onSave();
+    }
+  };
+
   _onSave = () => {
-    this.props.onSave(this.titleInput.current!.value);
+    this.props.onSave(this.titleInput.current!.getValue());
   };
 
   _onCancel = (event: React.MouseEvent) => {

@@ -3,7 +3,7 @@ import { FormGroup, Button, Modal } from 'react-bootstrap';
 import { AdminWorkDto } from '../../../shared/client';
 import { SearchResultItem } from '../../../shared/client';
 import { API } from './ApiClient';
-import TitleAutosuggest from './TitleAutosuggest';
+import TitleAutosuggest, { TitleAutosuggestHandle } from './TitleAutosuggest';
 
 const initialState: {
   workToMerge: { id: string; title: string; } | null;
@@ -22,7 +22,7 @@ class WorkMergeForm extends React.Component<{
   work: AdminWorkDto;
   onMerge: () => void;
 }, typeof initialState> {
-  titleSearch = React.createRef<TitleAutosuggest>();
+  titleSearch = React.createRef<TitleAutosuggestHandle>();
   state = {...initialState};
 
   render() {

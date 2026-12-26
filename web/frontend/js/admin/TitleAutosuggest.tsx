@@ -1,101 +1,51 @@
-import React from 'react';
-import { FormControl } from 'react-bootstrap';
-import { loadTypeahead } from '../typeahead';
+import React, { forwardRef, useImperativeHandle, useRef } from 'react';
+import Typeahead, { TypeaheadHandle } from '../ui/Typeahead';
+import { cachingSource, renderSuggestion } from '../ui/TypeaheadSources';
 import { API } from './ApiClient';
 import './TitleAutosuggest.css';
 import { SearchResultItem } from '../../../shared/client';
-import throttle from 'lodash/throttle';
 
-type TypeaheadSource = (q: string, cb: (result: SearchResultItem[]) => void) => void
-
-function cachingSource(source: TypeaheadSource, maxSize: number): TypeaheadSource {
-  var cache: [string, SearchResultItem[]][] = [];
-  return function(q, cb) {
-    for (var i = cache.length - 1; i >= 0; i--) {
-      if (cache[i][0] == q) {
-        cb(cache[i][1]);
-        return;
-      }
-    }
-    source(q, function(data) {
-      cache.push([q, data]);
-      if (cache.length >= maxSize) {
-        cache.shift();
-      }
-      cb(data);
-    });
-  };
-}
-
-const source = cachingSource(
-  throttle((q, cb) => {
-    API.call("/api/admin/v1/TitleAutosuggest/search", {query: q}).then(cb)
-  }, 200),
+const source = cachingSource<SearchResultItem>(
+  query => API.call('/api/admin/v1/TitleAutosuggest/search', { query }),
   20
 );
 
-function escapeHTML(html: string): string {
-  return html
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
-const typeaheadTemplates = {
-  suggestion: function(item: SearchResultItem) {
-    return (
-      '<span class="title">' +
-      escapeHTML(item.title) +
-      '</span> <span class="count">' +
-      item.recordCount +
-      '명 기록</span>'
-    );
-  },
+export type TitleAutosuggestHandle = {
+  clear(): void;
+  setValue(value: string): void;
+  getValue(): string;
 };
 
-class TitleAutosuggest extends React.Component<{
+type TitleAutosuggestProps = {
   onSelected: (item: SearchResultItem) => void;
   onValueChange?: (value: string) => void;
-}> {
-  input = React.createRef<HTMLInputElement>();
-  private _typeahead: any;
+};
 
-  async componentDidMount() {
-    const typeahead = await loadTypeahead()
-    this._typeahead = typeahead(
-        this.input.current!,
-        { hint: false },
-        {
-          source,
-          displayKey: 'title',
-          templates: typeaheadTemplates,
-        }
-      )
-      .on('typeahead:selected', (_: any, item: SearchResultItem) => {
-        this.props.onSelected(item);
-      });
-  }
+const TitleAutosuggest = forwardRef<TitleAutosuggestHandle, TitleAutosuggestProps>(
+  function TitleAutosuggest({ onSelected, onValueChange }, ref) {
+    const typeahead = useRef<TypeaheadHandle>(null);
 
-  render() {
-    return <FormControl ref={this.input} onChange={this._onValueChange} />;
-  }
+    useImperativeHandle(ref, () => ({
+      clear: () => {
+        typeahead.current!.clear();
+      },
+      setValue: (value: string) => {
+        typeahead.current!.setValue(value);
+      },
+      getValue: () => typeahead.current!.getValue(),
+    }));
 
-  clear() {
-    this._typeahead.typeahead('val', '');
+    return (
+      <Typeahead
+        ref={typeahead}
+        className="form-control"
+        source={source}
+        renderSuggestion={renderSuggestion}
+        onSelect={onSelected}
+        onChange={onValueChange}
+      />
+    );
   }
-
-  setValue(value: string) {
-    this._typeahead.typeahead('val', value);
-  }
-
-  getValue() {
-    return this._typeahead.typeahead('val');
-  }
-
-  private _onValueChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (this.props.onValueChange)
-      this.props.onValueChange(event.target.value);
-  }
-}
+);
 
 export default TitleAutosuggest;

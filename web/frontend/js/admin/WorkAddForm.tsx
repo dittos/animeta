@@ -3,10 +3,10 @@ import { Button, Form, FormGroup } from "react-bootstrap"
 import { useHistory } from "react-router-dom"
 import { API } from "./ApiClient"
 import { usePeriod, clearPeriod } from "./EditingSessionState"
-import TitleAutosuggest from "./TitleAutosuggest"
+import TitleAutosuggest, { TitleAutosuggestHandle } from "./TitleAutosuggest"
 
 export const WorkAddForm: React.FC<{}> = () => {
-  const ref = useRef<TitleAutosuggest>(null)
+  const ref = useRef<TitleAutosuggestHandle>(null)
   const history = useHistory()
   const [namuRef, setNamuRef] = useState<string | null>(null)
   const period = usePeriod()

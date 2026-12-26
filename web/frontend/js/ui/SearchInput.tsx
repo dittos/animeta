@@ -1,5 +1,6 @@
 import * as React from 'react';
-import * as Typeahead from './Typeahead';
+import Typeahead, { TypeaheadHandle } from './Typeahead';
+import { searchSource, renderSearchSuggestion } from './TypeaheadSources';
 import { ControllerContext } from 'nuri/components';
 import { SearchResultItem } from '../../../shared/client';
 
@@ -7,52 +8,49 @@ class SearchInput extends React.Component<{
   onSelect?(title: string): void;
 }> {
   static contextType = ControllerContext;
-  private $: any;
-  private input = React.createRef<HTMLInputElement>();
-
-  async componentDidMount() {
-    const onSelect = this._onSelect;
-    this.$ = (await Typeahead.init(
-      this.input.current!,
-      { highlight: true, hint: false },
-      {
-        source: Typeahead.searchSource,
-        displayKey: 'title',
-        templates: Typeahead.templates,
-      }
-    ))
-      .on('typeahead:selected', function(_: any, item: SearchResultItem) {
-        onSelect(item.title);
-      })
-      .on('keypress', function(event: KeyboardEvent) {
-        if (event.keyCode == 13) {
-          var self = this;
-          var q = self.value;
-          Typeahead.searchSource(q, function(data) {
-            if (q != self.value || data.length === 0) return;
-            if (
-              data.filter(function(item) {
-                return item.title == q;
-              }).length == 1
-            )
-              onSelect(q);
-            else onSelect(data[0].title);
-          });
-        }
-      });
-  }
-
-  componentWillUnmount() {
-    if (this.$)
-      this.$.typeahead('destroy');
-  }
+  private typeahead = React.createRef<TypeaheadHandle>();
 
   render() {
-    return <input type="search" placeholder="검색할 작품명 입력" ref={this.input} className="tt-input" />;
+    return (
+      <Typeahead
+        ref={this.typeahead}
+        type="search"
+        placeholder="검색할 작품명 입력"
+        source={searchSource}
+        renderSuggestion={renderSearchSuggestion}
+        onSelect={this._onItemSelect}
+        onKeyDown={this._onKeyDown}
+      />
+    );
   }
 
+  _onItemSelect = (item: SearchResultItem) => {
+    this._onSelect(item.title);
+  };
+
+  _onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key !== 'Enter' || event.defaultPrevented) {
+      return;
+    }
+    const q = this.typeahead.current!.getValue();
+    searchSource(q).then(data => {
+      if (q != this.typeahead.current!.getValue() || data.length === 0) {
+        return;
+      }
+      if (
+        data.filter(function(item) {
+          return item.title == q;
+        }).length == 1
+      ) {
+        this._onSelect(q);
+      } else {
+        this._onSelect(data[0].title);
+      }
+    });
+  };
+
   _onSelect = (title: string) => {
-    this.$.typeahead('close').typeahead('val', '');
+    this.typeahead.current!.clear();
     if (this.props.onSelect) {
       this.props.onSelect(title);
     } else {
