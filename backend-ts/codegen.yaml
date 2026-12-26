@@ -5,7 +5,7 @@ generates:
   ./src/graphql/generated.ts:
     plugins:
       - typescript
-      - typescript-resolvers
+      - ./scripts/codegen-resolvers-plugin.js
       # - mercurius-loader
     config:
       federation: true

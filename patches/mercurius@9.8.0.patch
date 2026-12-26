@@ -1,0 +1,13 @@
+diff --git a/index.d.ts b/index.d.ts
+index 604b4f521779cc03d427755e485b6c3a2a12d2e1..2b4b040c7648ccf8ea7dc74a9b1035bcdca892e3 100644
+--- a/index.d.ts
++++ b/index.d.ts
+@@ -260,7 +260,7 @@ export interface MercuriusPlugin {
+    * Define data loaders
+    * @param loaders object with data loader functions
+    */
+-  defineLoaders<TContext = MercuriusContext>(loaders: MercuriusLoaders<TContext>): void;
++  defineLoaders<TContext extends Record<string, any> = MercuriusContext>(loaders: MercuriusLoaders<TContext>): void;
+   /**
+    * Transform the existing schema
+    */

@@ -5,11 +5,54 @@ packages:
   - web/frontend
   - web/frontend-server
 
+overrides:
+  '@babel/core@7': 7.29.21
+  '@babel/runtime@7': 7.29.20
+  '@fastify/busboy@3': 3.2.7
+  'ajv@6': 6.15.1
+  'ajv@8': 8.20.0
+  'brace-expansion@1': 1.1.22
+  'brace-expansion@5': 5.1.6
+  'braces@3': 3.0.3
+  'browserslist@4': 4.30.0
+  'cookie@0.4': 0.7.2
+  'cookie@0.5': 0.7.2
+  'cross-spawn@6': 6.0.10
+  'chokidar@3': 3.6.0
+  'cross-spawn@7': 7.1.2
+  'css-what@6': 8.1.0
+  'diff@4': 4.0.4
+  'flatted@3': 3.6.1
+  'form-data@2': 2.5.7
+  'form-data@4': 4.0.7
+  'http-cache-semantics@4': 4.3.0
+  'immutable@3': 3.8.4
+  'js-yaml@3': 3.15.3
+  'js-yaml@4': 4.3.3
+  'jws@4': 4.0.1
+  'lodash@4': 4.18.1
+  'minimatch@10': 11.0.27
+  'minimatch@3': 3.1.5
+  'minimatch@4': 4.2.6
+  'parse5@7': 8.1.1
+  'picomatch@2': 2.3.2
+  'proxy-addr@2': 2.0.8
+  'semver@5': 5.7.3
+  'semver@6': 6.3.2
+  'semver@7': 7.8.6
+  'sha.js': 2.4.12
+  'shell-quote@1': 1.12.0
+  'tmp@0': 0.2.7
+  'uuid@8': 11.1.1
+  'ws@8': 8.23.4
+  'xml2js@0.4': 0.6.2
+  'yaml@1': 1.10.3
+
 allowBuilds:
   '@fortawesome/fontawesome-common-types': true
   '@fortawesome/fontawesome-svg-core': true
   '@fortawesome/free-solid-svg-icons': true
-  '@nestjs/core': true
+  '@parcel/watcher': true
   core-js: true
   ejs: true
   esbuild: true
@@ -17,6 +60,8 @@ allowBuilds:
 
 patchedDependencies:
   mercurius-codegen@3.3.1: patches/mercurius-codegen@3.3.1.patch
+  mercurius@9.8.0: patches/mercurius@9.8.0.patch
+  typeorm@0.2.45: patches/typeorm@0.2.45.patch
 
 packageExtensions:
   nuri@*:

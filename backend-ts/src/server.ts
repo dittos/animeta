@@ -5,7 +5,7 @@ import * as fs from 'fs'
 import * as Sentry from '@sentry/node'
 import { resolvers } from './resolvers'
 import { getCurrentUser } from './auth'
-import { glob } from 'glob'
+import { globSync } from 'glob'
 import { GraphQLID } from './resolvers/scalars/id'
 import { ValidationError } from './services/exceptions'
 import { registerTestApi } from './test-api'
@@ -45,7 +45,7 @@ declare module 'mercurius' {
 }
 
 server.register(mercurius, {
-  schema: glob.sync('schema/**/*.graphql').map(it => fs.readFileSync(it, {encoding: 'utf-8'})),
+  schema: globSync('schema/**/*.graphql').map(it => fs.readFileSync(it, {encoding: 'utf-8'})),
   resolvers: {
     ...resolvers as any,
     ID: GraphQLID,

@@ -12,43 +12,41 @@ import type { CuratedListMetadata as CuratedListMetadataModel } from 'src/servic
 import type { MercuriusContext } from 'mercurius';
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
 export type ResolverFn<TResult, TParent, TContext, TArgs> = (parent: TParent, args: TArgs, context: TContext, info: GraphQLResolveInfo) => Promise<import("mercurius-codegen").DeepPartial<TResult>> | import("mercurius-codegen").DeepPartial<TResult>
 export type Omit<T, K extends keyof T> = Pick<T, Exclude<keyof T, K>>;
 export type RequireFields<T, K extends keyof T> = Omit<T, K> & { [P in K]-?: NonNullable<T[P]> };
+type CodegenRecord<K extends keyof any, T> = { [P in K]: T };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: NodeId;
-  String: string;
-  Boolean: boolean;
-  Int: number;
-  Float: number;
-  GraphQLTimestamp: any;
-  _FieldSet: any;
+  ID: { input: NodeId; output: NodeId; }
+  String: { input: string; output: string; }
+  Boolean: { input: boolean; output: boolean; }
+  Int: { input: number; output: number; }
+  Float: { input: number; output: number; }
+  GraphQLTimestamp: { input: unknown; output: unknown; }
+  _FieldSet: { input: unknown; output: unknown; }
 };
 
 export type Category = Node & {
   __typename?: 'Category';
-  id: Scalars['ID'];
-  databaseId: Scalars['String'];
+  id: Scalars['ID']['output'];
+  databaseId: Scalars['String']['output'];
   user?: Maybe<User>;
-  name: Scalars['String'];
+  name: Scalars['String']['output'];
 };
 
 export type Post = Node & {
   __typename?: 'Post';
-  id: Scalars['ID'];
-  databaseId: Scalars['String'];
+  id: Scalars['ID']['output'];
+  databaseId: Scalars['String']['output'];
   record?: Maybe<Record>;
   statusType?: Maybe<StatusType>;
-  status?: Maybe<Scalars['String']>;
-  comment?: Maybe<Scalars['String']>;
-  containsSpoiler?: Maybe<Scalars['Boolean']>;
+  status?: Maybe<Scalars['String']['output']>;
+  comment?: Maybe<Scalars['String']['output']>;
+  containsSpoiler?: Maybe<Scalars['Boolean']['output']>;
   user?: Maybe<User>;
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']>;
-  rating?: Maybe<Scalars['Float']>;
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  rating?: Maybe<Scalars['Float']['output']>;
   work?: Maybe<Work>;
   episode?: Maybe<Episode>;
 };
@@ -56,29 +54,29 @@ export type Post = Node & {
 export type PostConnection = {
   __typename?: 'PostConnection';
   nodes: Array<Post>;
-  hasMore: Scalars['Boolean'];
+  hasMore: Scalars['Boolean']['output'];
 };
 
 export type Record = Node & {
   __typename?: 'Record';
-  id: Scalars['ID'];
-  databaseId: Scalars['String'];
-  title?: Maybe<Scalars['String']>;
+  id: Scalars['ID']['output'];
+  databaseId: Scalars['String']['output'];
+  title?: Maybe<Scalars['String']['output']>;
   statusType?: Maybe<StatusType>;
-  status?: Maybe<Scalars['String']>;
+  status?: Maybe<Scalars['String']['output']>;
   user?: Maybe<User>;
   work?: Maybe<Work>;
   category?: Maybe<Category>;
-  updatedAt?: Maybe<Scalars['GraphQLTimestamp']>;
-  rating?: Maybe<Scalars['Float']>;
-  hasNewerEpisode?: Maybe<Scalars['Boolean']>;
+  updatedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  rating?: Maybe<Scalars['Float']['output']>;
+  hasNewerEpisode?: Maybe<Scalars['Boolean']['output']>;
   posts: PostConnection;
 };
 
 
 export type RecordpostsArgs = {
-  beforeId?: InputMaybe<Scalars['ID']>;
-  count?: InputMaybe<Scalars['Int']>;
+  beforeId?: InputMaybe<Scalars['ID']['input']>;
+  count?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type RecordConnection = {
@@ -88,15 +86,15 @@ export type RecordConnection = {
 
 export type User = Node & {
   __typename?: 'User';
-  id: Scalars['ID'];
-  databaseId: Scalars['String'];
-  name?: Maybe<Scalars['String']>;
-  joinedAt?: Maybe<Scalars['GraphQLTimestamp']>;
-  isTwitterConnected?: Maybe<Scalars['Boolean']>;
-  isCurrentUser: Scalars['Boolean'];
+  id: Scalars['ID']['output'];
+  databaseId: Scalars['String']['output'];
+  name?: Maybe<Scalars['String']['output']>;
+  joinedAt?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  isTwitterConnected?: Maybe<Scalars['Boolean']['output']>;
+  isCurrentUser: Scalars['Boolean']['output'];
   categories: Array<Category>;
-  recordCount?: Maybe<Scalars['Int']>;
-  postCount?: Maybe<Scalars['Int']>;
+  recordCount?: Maybe<Scalars['Int']['output']>;
+  postCount?: Maybe<Scalars['Int']['output']>;
   posts: PostConnection;
   records: RecordConnection;
   recordFilters: RecordFilters;
@@ -104,22 +102,22 @@ export type User = Node & {
 
 
 export type UserpostsArgs = {
-  beforeId?: InputMaybe<Scalars['ID']>;
-  count?: InputMaybe<Scalars['Int']>;
+  beforeId?: InputMaybe<Scalars['ID']['input']>;
+  count?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type UserrecordsArgs = {
   statusType?: InputMaybe<StatusType>;
-  categoryId?: InputMaybe<Scalars['ID']>;
+  categoryId?: InputMaybe<Scalars['ID']['input']>;
   orderBy?: InputMaybe<RecordOrder>;
-  first?: InputMaybe<Scalars['Int']>;
+  first?: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type UserrecordFiltersArgs = {
   statusType?: InputMaybe<StatusType>;
-  categoryId?: InputMaybe<Scalars['ID']>;
+  categoryId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type RecordOrder =
@@ -129,32 +127,32 @@ export type RecordOrder =
 
 export type RecordFilters = {
   __typename?: 'RecordFilters';
-  totalCount: Scalars['Int'];
-  filteredCount: Scalars['Int'];
+  totalCount: Scalars['Int']['output'];
+  filteredCount: Scalars['Int']['output'];
   statusType: RecordFilter;
   categoryId: RecordFilter;
 };
 
 export type RecordFilter = {
   __typename?: 'RecordFilter';
-  allCount: Scalars['Int'];
+  allCount: Scalars['Int']['output'];
   items: Array<RecordFilterItem>;
 };
 
 export type RecordFilterItem = {
   __typename?: 'RecordFilterItem';
-  key: Scalars['String'];
-  count: Scalars['Int'];
+  key: Scalars['String']['output'];
+  count: Scalars['Int']['output'];
 };
 
 export type Work = Node & {
   __typename?: 'Work';
-  id: Scalars['ID'];
-  databaseId: Scalars['String'];
-  title?: Maybe<Scalars['String']>;
-  imageUrl?: Maybe<Scalars['String']>;
+  id: Scalars['ID']['output'];
+  databaseId: Scalars['String']['output'];
+  title?: Maybe<Scalars['String']['output']>;
+  imageUrl?: Maybe<Scalars['String']['output']>;
   record?: Maybe<Record>;
-  recordCount?: Maybe<Scalars['Int']>;
+  recordCount?: Maybe<Scalars['Int']['output']>;
   metadata?: Maybe<WorkMetadata>;
   episodes?: Maybe<Array<Episode>>;
   episode?: Maybe<Episode>;
@@ -163,34 +161,34 @@ export type Work = Node & {
 
 
 export type WorkepisodeArgs = {
-  episode: Scalars['Int'];
+  episode: Scalars['Int']['input'];
 };
 
 
 export type WorkpostsArgs = {
-  beforeId?: InputMaybe<Scalars['ID']>;
-  count?: InputMaybe<Scalars['Int']>;
-  episode?: InputMaybe<Scalars['Int']>;
+  beforeId?: InputMaybe<Scalars['ID']['input']>;
+  count?: InputMaybe<Scalars['Int']['input']>;
+  episode?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type Episode = {
   __typename?: 'Episode';
-  number: Scalars['Int'];
-  postCount?: Maybe<Scalars['Int']>;
-  userCount?: Maybe<Scalars['Int']>;
-  suspendedUserCount?: Maybe<Scalars['Int']>;
+  number: Scalars['Int']['output'];
+  postCount?: Maybe<Scalars['Int']['output']>;
+  userCount?: Maybe<Scalars['Int']['output']>;
+  suspendedUserCount?: Maybe<Scalars['Int']['output']>;
 };
 
 export type WorkMetadata = {
   __typename?: 'WorkMetadata';
-  periods?: Maybe<Array<Scalars['String']>>;
-  studioNames?: Maybe<Array<Scalars['String']>>;
+  periods?: Maybe<Array<Scalars['String']['output']>>;
+  studioNames?: Maybe<Array<Scalars['String']['output']>>;
   source?: Maybe<SourceType>;
-  websiteUrl?: Maybe<Scalars['String']>;
-  namuwikiUrl?: Maybe<Scalars['String']>;
-  translatedJaWikipediaUrl?: Maybe<Scalars['String']>;
-  annUrl?: Maybe<Scalars['String']>;
-  durationMinutes?: Maybe<Scalars['Int']>;
+  websiteUrl?: Maybe<Scalars['String']['output']>;
+  namuwikiUrl?: Maybe<Scalars['String']['output']>;
+  translatedJaWikipediaUrl?: Maybe<Scalars['String']['output']>;
+  annUrl?: Maybe<Scalars['String']['output']>;
+  durationMinutes?: Maybe<Scalars['Int']['output']>;
   schedules?: Maybe<Array<WorkSchedule>>;
 };
 
@@ -205,10 +203,10 @@ export type SourceType =
 
 export type WorkSchedule = {
   __typename?: 'WorkSchedule';
-  country: Scalars['String'];
-  date?: Maybe<Scalars['GraphQLTimestamp']>;
+  country: Scalars['String']['output'];
+  date?: Maybe<Scalars['GraphQLTimestamp']['output']>;
   datePrecision?: Maybe<DatePrecision>;
-  broadcasts?: Maybe<Array<Scalars['String']>>;
+  broadcasts?: Maybe<Array<Scalars['String']['output']>>;
 };
 
 export type DatePrecision =
@@ -217,7 +215,7 @@ export type DatePrecision =
   | 'DATE_TIME';
 
 export type Node = {
-  id: Scalars['ID'];
+  id: Scalars['ID']['output'];
 };
 
 export type StatusType =
@@ -226,18 +224,196 @@ export type StatusType =
   | 'SUSPENDED'
   | 'INTERESTED';
 
+export type Query = {
+  __typename?: 'Query';
+  curatedLists: Array<CuratedList>;
+  curatedList?: Maybe<CuratedList>;
+  searchWorks?: Maybe<SearchWorksResult>;
+  tablePeriod?: Maybe<TablePeriod>;
+  currentTablePeriod: TablePeriod;
+  tablePeriods: Array<TablePeriod>;
+  tablePeriodNotice?: Maybe<TablePeriodNotice>;
+  weeklyWorksChart: Array<WorksChartItem>;
+  currentUser?: Maybe<User>;
+  user?: Maybe<User>;
+  userByName?: Maybe<User>;
+  timeline?: Maybe<Array<Maybe<Post>>>;
+  work?: Maybe<Work>;
+  workByTitle?: Maybe<Work>;
+  post?: Maybe<Post>;
+  record?: Maybe<Record>;
+};
+
+
+export type QuerycuratedListArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QuerysearchWorksArgs = {
+  query: Scalars['String']['input'];
+};
+
+
+export type QuerytablePeriodArgs = {
+  period: Scalars['String']['input'];
+};
+
+
+export type QueryweeklyWorksChartArgs = {
+  limit: Scalars['Int']['input'];
+};
+
+
+export type QueryuserArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryuserByNameArgs = {
+  name: Scalars['String']['input'];
+};
+
+
+export type QuerytimelineArgs = {
+  beforeId?: InputMaybe<Scalars['ID']['input']>;
+  count?: InputMaybe<Scalars['Int']['input']>;
+};
+
+
+export type QueryworkArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryworkByTitleArgs = {
+  title: Scalars['String']['input'];
+};
+
+
+export type QuerypostArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryrecordArgs = {
+  id: Scalars['ID']['input'];
+};
+
+export type CuratedList = {
+  __typename?: 'CuratedList';
+  id: Scalars['ID']['output'];
+  name?: Maybe<Scalars['String']['output']>;
+  works?: Maybe<CuratedListWorkConnection>;
+};
+
+export type CuratedListWorkConnection = {
+  __typename?: 'CuratedListWorkConnection';
+  edges?: Maybe<Array<Maybe<CuratedListWorkEdge>>>;
+  totalCount?: Maybe<Scalars['Int']['output']>;
+};
+
+export type CuratedListWorkEdge = {
+  __typename?: 'CuratedListWorkEdge';
+  node?: Maybe<Work>;
+};
+
+export type SearchWorksResult = {
+  __typename?: 'SearchWorksResult';
+  edges: Array<SearchWorksResultEdge>;
+};
+
+export type SearchWorksResultEdge = {
+  __typename?: 'SearchWorksResultEdge';
+  node: Work;
+  recordCount?: Maybe<Scalars['Int']['output']>;
+};
+
+export type TablePeriod = {
+  __typename?: 'TablePeriod';
+  period: Scalars['String']['output'];
+  year: Scalars['Int']['output'];
+  month: Scalars['Int']['output'];
+  isCurrent: Scalars['Boolean']['output'];
+  isRecommendationEnabled: Scalars['Boolean']['output'];
+  items: Array<TablePeriodItem>;
+};
+
+
+export type TablePerioditemsArgs = {
+  onlyAdded?: InputMaybe<Scalars['Boolean']['input']>;
+  username?: InputMaybe<Scalars['String']['input']>;
+  withRecommendations?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type TablePeriodItem = {
+  __typename?: 'TablePeriodItem';
+  title: Scalars['String']['output'];
+  work: Work;
+  record?: Maybe<Record>;
+  recommendations?: Maybe<Array<Recommendation>>;
+  recommendationScore?: Maybe<Scalars['Int']['output']>;
+};
+
+export type Recommendation = RecommendationByCredit;
+
+export type RecommendationByCredit = {
+  __typename?: 'RecommendationByCredit';
+  credit?: Maybe<Credit>;
+  related?: Maybe<Array<WorkCredit>>;
+  score?: Maybe<Scalars['Int']['output']>;
+};
+
+export type Credit = {
+  __typename?: 'Credit';
+  type?: Maybe<CreditType>;
+  name?: Maybe<Scalars['String']['output']>;
+  personId: Scalars['ID']['output'];
+};
+
+export type WorkCredit = {
+  __typename?: 'WorkCredit';
+  workId: Scalars['ID']['output'];
+  workTitle: Scalars['String']['output'];
+  type?: Maybe<CreditType>;
+};
+
+export type CreditType =
+  | 'ORIGINAL_WORK'
+  | 'CHIEF_DIRECTOR'
+  | 'SERIES_DIRECTOR'
+  | 'DIRECTOR'
+  | 'SERIES_COMPOSITION'
+  | 'CHARACTER_DESIGN'
+  | 'MUSIC';
+
+export type TablePeriodNotice = {
+  __typename?: 'TablePeriodNotice';
+  id: Scalars['String']['output'];
+  content: Scalars['String']['output'];
+  showUntil?: Maybe<Scalars['GraphQLTimestamp']['output']>;
+};
+
+export type WorksChartItem = {
+  __typename?: 'WorksChartItem';
+  rank: Scalars['Int']['output'];
+  work: Work;
+  diff?: Maybe<Scalars['Int']['output']>;
+  sign?: Maybe<Scalars['Int']['output']>;
+};
+
 export type Mutation = {
   __typename?: 'Mutation';
-  _empty?: Maybe<Scalars['Boolean']>;
+  _empty?: Maybe<Scalars['Boolean']['output']>;
   createCategory: CreateCategoryResult;
   createPost: CreatePostResult;
   createRecord: CreateRecordResult;
   deleteCategory: DeleteCategoryResult;
-  deletePost: DeletePostResult;
-  deleteRecord: DeleteRecordResult;
   renameCategory: RenameCategoryResult;
   updateCategoryOrder: UpdateCategoryOrderResult;
+  deletePost: DeletePostResult;
   updateRecordCategoryId: UpdateRecordCategoryIdResult;
+  deleteRecord: DeleteRecordResult;
   updateRecordRating: UpdateRecordRatingResult;
   updateRecordTitle: UpdateRecordTitleResult;
 };
@@ -263,16 +439,6 @@ export type MutationdeleteCategoryArgs = {
 };
 
 
-export type MutationdeletePostArgs = {
-  input: DeletePostInput;
-};
-
-
-export type MutationdeleteRecordArgs = {
-  input: DeleteRecordInput;
-};
-
-
 export type MutationrenameCategoryArgs = {
   input: RenameCategoryInput;
 };
@@ -283,8 +449,18 @@ export type MutationupdateCategoryOrderArgs = {
 };
 
 
+export type MutationdeletePostArgs = {
+  input: DeletePostInput;
+};
+
+
 export type MutationupdateRecordCategoryIdArgs = {
   input: UpdateRecordCategoryIdInput;
+};
+
+
+export type MutationdeleteRecordArgs = {
+  input: DeleteRecordInput;
 };
 
 
@@ -298,7 +474,7 @@ export type MutationupdateRecordTitleArgs = {
 };
 
 export type CreateCategoryInput = {
-  name: Scalars['String'];
+  name: Scalars['String']['input'];
 };
 
 export type CreateCategoryResult = {
@@ -307,13 +483,13 @@ export type CreateCategoryResult = {
 };
 
 export type CreatePostInput = {
-  recordId: Scalars['ID'];
-  status: Scalars['String'];
+  recordId: Scalars['ID']['input'];
+  status: Scalars['String']['input'];
   statusType: StatusType;
-  comment: Scalars['String'];
-  containsSpoiler?: InputMaybe<Scalars['Boolean']>;
-  publishTwitter?: InputMaybe<Scalars['Boolean']>;
-  rating?: InputMaybe<Scalars['Float']>;
+  comment: Scalars['String']['input'];
+  containsSpoiler?: InputMaybe<Scalars['Boolean']['input']>;
+  publishTwitter?: InputMaybe<Scalars['Boolean']['input']>;
+  rating?: InputMaybe<Scalars['Float']['input']>;
 };
 
 export type CreatePostResult = {
@@ -322,13 +498,13 @@ export type CreatePostResult = {
 };
 
 export type CreateRecordInput = {
-  title: Scalars['String'];
-  categoryId?: InputMaybe<Scalars['ID']>;
-  status: Scalars['String'];
+  title: Scalars['String']['input'];
+  categoryId?: InputMaybe<Scalars['ID']['input']>;
+  status: Scalars['String']['input'];
   statusType: StatusType;
-  comment: Scalars['String'];
-  publishTwitter?: InputMaybe<Scalars['Boolean']>;
-  rating?: InputMaybe<Scalars['Float']>;
+  comment: Scalars['String']['input'];
+  publishTwitter?: InputMaybe<Scalars['Boolean']['input']>;
+  rating?: InputMaybe<Scalars['Float']['input']>;
 };
 
 export type CreateRecordResult = {
@@ -338,38 +514,18 @@ export type CreateRecordResult = {
 };
 
 export type DeleteCategoryInput = {
-  categoryId: Scalars['ID'];
+  categoryId: Scalars['ID']['input'];
 };
 
 export type DeleteCategoryResult = {
   __typename?: 'DeleteCategoryResult';
-  deleted: Scalars['Boolean'];
-  user?: Maybe<User>;
-};
-
-export type DeletePostInput = {
-  postId: Scalars['ID'];
-};
-
-export type DeletePostResult = {
-  __typename?: 'DeletePostResult';
-  deleted: Scalars['Boolean'];
-  record?: Maybe<Record>;
-};
-
-export type DeleteRecordInput = {
-  recordId: Scalars['ID'];
-};
-
-export type DeleteRecordResult = {
-  __typename?: 'DeleteRecordResult';
-  deleted: Scalars['Boolean'];
+  deleted: Scalars['Boolean']['output'];
   user?: Maybe<User>;
 };
 
 export type RenameCategoryInput = {
-  categoryId: Scalars['ID'];
-  name: Scalars['String'];
+  categoryId: Scalars['ID']['input'];
+  name: Scalars['String']['input'];
 };
 
 export type RenameCategoryResult = {
@@ -378,7 +534,7 @@ export type RenameCategoryResult = {
 };
 
 export type UpdateCategoryOrderInput = {
-  categoryIds: Array<Scalars['ID']>;
+  categoryIds: Array<Scalars['ID']['input']>;
 };
 
 export type UpdateCategoryOrderResult = {
@@ -386,9 +542,19 @@ export type UpdateCategoryOrderResult = {
   categories: Array<Category>;
 };
 
+export type DeletePostInput = {
+  postId: Scalars['ID']['input'];
+};
+
+export type DeletePostResult = {
+  __typename?: 'DeletePostResult';
+  deleted: Scalars['Boolean']['output'];
+  record?: Maybe<Record>;
+};
+
 export type UpdateRecordCategoryIdInput = {
-  recordId: Scalars['ID'];
-  categoryId?: InputMaybe<Scalars['ID']>;
+  recordId: Scalars['ID']['input'];
+  categoryId?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type UpdateRecordCategoryIdResult = {
@@ -396,9 +562,19 @@ export type UpdateRecordCategoryIdResult = {
   record: Record;
 };
 
+export type DeleteRecordInput = {
+  recordId: Scalars['ID']['input'];
+};
+
+export type DeleteRecordResult = {
+  __typename?: 'DeleteRecordResult';
+  deleted: Scalars['Boolean']['output'];
+  user?: Maybe<User>;
+};
+
 export type UpdateRecordRatingInput = {
-  recordId: Scalars['ID'];
-  rating?: InputMaybe<Scalars['Float']>;
+  recordId: Scalars['ID']['input'];
+  rating?: InputMaybe<Scalars['Float']['input']>;
 };
 
 export type UpdateRecordRatingResult = {
@@ -407,191 +583,13 @@ export type UpdateRecordRatingResult = {
 };
 
 export type UpdateRecordTitleInput = {
-  recordId: Scalars['ID'];
-  title: Scalars['String'];
+  recordId: Scalars['ID']['input'];
+  title: Scalars['String']['input'];
 };
 
 export type UpdateRecordTitleResult = {
   __typename?: 'UpdateRecordTitleResult';
   record: Record;
-};
-
-export type Query = {
-  __typename?: 'Query';
-  currentUser?: Maybe<User>;
-  user?: Maybe<User>;
-  userByName?: Maybe<User>;
-  timeline?: Maybe<Array<Maybe<Post>>>;
-  work?: Maybe<Work>;
-  workByTitle?: Maybe<Work>;
-  post?: Maybe<Post>;
-  record?: Maybe<Record>;
-  curatedLists: Array<CuratedList>;
-  curatedList?: Maybe<CuratedList>;
-  searchWorks?: Maybe<SearchWorksResult>;
-  tablePeriod?: Maybe<TablePeriod>;
-  currentTablePeriod: TablePeriod;
-  tablePeriods: Array<TablePeriod>;
-  tablePeriodNotice?: Maybe<TablePeriodNotice>;
-  weeklyWorksChart: Array<WorksChartItem>;
-};
-
-
-export type QueryuserArgs = {
-  id: Scalars['ID'];
-};
-
-
-export type QueryuserByNameArgs = {
-  name: Scalars['String'];
-};
-
-
-export type QuerytimelineArgs = {
-  beforeId?: InputMaybe<Scalars['ID']>;
-  count?: InputMaybe<Scalars['Int']>;
-};
-
-
-export type QueryworkArgs = {
-  id: Scalars['ID'];
-};
-
-
-export type QueryworkByTitleArgs = {
-  title: Scalars['String'];
-};
-
-
-export type QuerypostArgs = {
-  id: Scalars['ID'];
-};
-
-
-export type QueryrecordArgs = {
-  id: Scalars['ID'];
-};
-
-
-export type QuerycuratedListArgs = {
-  id: Scalars['ID'];
-};
-
-
-export type QuerysearchWorksArgs = {
-  query: Scalars['String'];
-};
-
-
-export type QuerytablePeriodArgs = {
-  period: Scalars['String'];
-};
-
-
-export type QueryweeklyWorksChartArgs = {
-  limit: Scalars['Int'];
-};
-
-export type CuratedList = {
-  __typename?: 'CuratedList';
-  id: Scalars['ID'];
-  name?: Maybe<Scalars['String']>;
-  works?: Maybe<CuratedListWorkConnection>;
-};
-
-export type CuratedListWorkConnection = {
-  __typename?: 'CuratedListWorkConnection';
-  edges?: Maybe<Array<Maybe<CuratedListWorkEdge>>>;
-  totalCount?: Maybe<Scalars['Int']>;
-};
-
-export type CuratedListWorkEdge = {
-  __typename?: 'CuratedListWorkEdge';
-  node?: Maybe<Work>;
-};
-
-export type SearchWorksResult = {
-  __typename?: 'SearchWorksResult';
-  edges: Array<SearchWorksResultEdge>;
-};
-
-export type SearchWorksResultEdge = {
-  __typename?: 'SearchWorksResultEdge';
-  node: Work;
-  recordCount?: Maybe<Scalars['Int']>;
-};
-
-export type TablePeriod = {
-  __typename?: 'TablePeriod';
-  period: Scalars['String'];
-  year: Scalars['Int'];
-  month: Scalars['Int'];
-  isCurrent: Scalars['Boolean'];
-  isRecommendationEnabled: Scalars['Boolean'];
-  items: Array<TablePeriodItem>;
-};
-
-
-export type TablePerioditemsArgs = {
-  onlyAdded?: InputMaybe<Scalars['Boolean']>;
-  username?: InputMaybe<Scalars['String']>;
-  withRecommendations?: InputMaybe<Scalars['Boolean']>;
-};
-
-export type TablePeriodItem = {
-  __typename?: 'TablePeriodItem';
-  title: Scalars['String'];
-  work: Work;
-  record?: Maybe<Record>;
-  recommendations?: Maybe<Array<Recommendation>>;
-  recommendationScore?: Maybe<Scalars['Int']>;
-};
-
-export type Recommendation = RecommendationByCredit;
-
-export type RecommendationByCredit = {
-  __typename?: 'RecommendationByCredit';
-  credit?: Maybe<Credit>;
-  related?: Maybe<Array<WorkCredit>>;
-  score?: Maybe<Scalars['Int']>;
-};
-
-export type Credit = {
-  __typename?: 'Credit';
-  type?: Maybe<CreditType>;
-  name?: Maybe<Scalars['String']>;
-  personId: Scalars['ID'];
-};
-
-export type WorkCredit = {
-  __typename?: 'WorkCredit';
-  workId: Scalars['ID'];
-  workTitle: Scalars['String'];
-  type?: Maybe<CreditType>;
-};
-
-export type CreditType =
-  | 'ORIGINAL_WORK'
-  | 'CHIEF_DIRECTOR'
-  | 'SERIES_DIRECTOR'
-  | 'DIRECTOR'
-  | 'SERIES_COMPOSITION'
-  | 'CHARACTER_DESIGN'
-  | 'MUSIC';
-
-export type TablePeriodNotice = {
-  __typename?: 'TablePeriodNotice';
-  id: Scalars['String'];
-  content: Scalars['String'];
-  showUntil?: Maybe<Scalars['GraphQLTimestamp']>;
-};
-
-export type WorksChartItem = {
-  __typename?: 'WorksChartItem';
-  rank: Scalars['Int'];
-  work: Work;
-  diff?: Maybe<Scalars['Int']>;
-  sign?: Maybe<Scalars['Int']>;
 };
 
 
@@ -602,7 +600,7 @@ export type ResolverTypeWrapper<T> = Promise<T> | T;
 export type ResolverWithResolve<TResult, TParent, TContext, TArgs> = {
   resolve: ResolverFn<TResult, TParent, TContext, TArgs>;
 };
-export type Resolver<TResult, TParent = {}, TContext = {}, TArgs = {}> = ResolverFn<TResult, TParent, TContext, TArgs> | ResolverWithResolve<TResult, TParent, TContext, TArgs>;
+export type Resolver<TResult, TParent = CodegenRecord<PropertyKey, never>, TContext = CodegenRecord<PropertyKey, never>, TArgs = CodegenRecord<PropertyKey, never>> = ResolverFn<TResult, TParent, TContext, TArgs> | ResolverWithResolve<TResult, TParent, TContext, TArgs>;
 
 export type SubscriptionSubscribeFn<TResult, TParent, TContext, TArgs> = (
   parent: TParent,
@@ -632,21 +630,21 @@ export type SubscriptionObject<TResult, TKey extends string, TParent, TContext, 
   | SubscriptionSubscriberObject<TResult, TKey, TParent, TContext, TArgs>
   | SubscriptionResolverObject<TResult, TParent, TContext, TArgs>;
 
-export type SubscriptionResolver<TResult, TKey extends string, TParent = {}, TContext = {}, TArgs = {}> =
+export type SubscriptionResolver<TResult, TKey extends string, TParent = CodegenRecord<PropertyKey, never>, TContext = CodegenRecord<PropertyKey, never>, TArgs = CodegenRecord<PropertyKey, never>> =
   | ((...args: any[]) => SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>)
   | SubscriptionObject<TResult, TKey, TParent, TContext, TArgs>;
 
-export type TypeResolveFn<TTypes, TParent = {}, TContext = {}> = (
+export type TypeResolveFn<TTypes, TParent = CodegenRecord<PropertyKey, never>, TContext = CodegenRecord<PropertyKey, never>> = (
   parent: TParent,
   context: TContext,
   info: GraphQLResolveInfo
 ) => Maybe<TTypes> | Promise<Maybe<TTypes>>;
 
-export type IsTypeOfResolverFn<T = {}, TContext = {}> = (obj: T, context: TContext, info: GraphQLResolveInfo) => boolean | Promise<boolean>;
+export type IsTypeOfResolverFn<T = CodegenRecord<PropertyKey, never>, TContext = CodegenRecord<PropertyKey, never>> = (obj: T, context: TContext, info: GraphQLResolveInfo) => boolean | Promise<boolean>;
 
 export type NextResolverFn<T> = () => Promise<T>;
 
-export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs = {}> = (
+export type DirectiveResolverFn<TResult = CodegenRecord<PropertyKey, never>, TParent = CodegenRecord<PropertyKey, never>, TContext = CodegenRecord<PropertyKey, never>, TArgs = CodegenRecord<PropertyKey, never>> = (
   next: NextResolverFn<TResult>,
   parent: TParent,
   args: TArgs,
@@ -654,17 +652,35 @@ export type DirectiveResolverFn<TResult = {}, TParent = {}, TContext = {}, TArgs
   info: GraphQLResolveInfo
 ) => TResult | Promise<TResult>;
 
+
+
+/** Mapping of union types */
+export type ResolversUnionTypes<_RefType extends CodegenRecord<string, unknown>> = {
+  Recommendation: ( Omit<RecommendationByCredit, 'credit' | 'related'> & { credit?: Maybe<_RefType['Credit']>, related?: Maybe<Array<_RefType['WorkCredit']>> } );
+};
+
+/** Mapping of interface types */
+export type ResolversInterfaceTypes<_RefType extends CodegenRecord<string, unknown>> = {
+  Node:
+    | ( CategoryModel )
+    | ( HistoryModel )
+    | ( RecordModel )
+    | ( UserModel )
+    | ( WorkModel )
+  ;
+};
+
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = {
   Category: ResolverTypeWrapper<CategoryModel>;
-  ID: ResolverTypeWrapper<Scalars['ID']>;
-  String: ResolverTypeWrapper<Scalars['String']>;
+  ID: ResolverTypeWrapper<Scalars['ID']['output']>;
+  String: ResolverTypeWrapper<Scalars['String']['output']>;
   Post: ResolverTypeWrapper<HistoryModel>;
-  Boolean: ResolverTypeWrapper<Scalars['Boolean']>;
-  Float: ResolverTypeWrapper<Scalars['Float']>;
+  Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   PostConnection: ResolverTypeWrapper<Omit<PostConnection, 'nodes'> & { nodes: Array<ResolversTypes['Post']> }>;
   Record: ResolverTypeWrapper<RecordModel>;
-  Int: ResolverTypeWrapper<Scalars['Int']>;
+  Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   RecordConnection: ResolverTypeWrapper<Omit<RecordConnection, 'nodes'> & { nodes: Array<ResolversTypes['Record']> }>;
   User: ResolverTypeWrapper<UserModel>;
   RecordOrder: RecordOrder;
@@ -677,10 +693,25 @@ export type ResolversTypes = {
   SourceType: SourceType;
   WorkSchedule: ResolverTypeWrapper<WorkSchedule>;
   DatePrecision: DatePrecision;
-  GraphQLTimestamp: ResolverTypeWrapper<Scalars['GraphQLTimestamp']>;
-  Node: ResolversTypes['Category'] | ResolversTypes['Post'] | ResolversTypes['Record'] | ResolversTypes['User'] | ResolversTypes['Work'];
+  GraphQLTimestamp: ResolverTypeWrapper<Scalars['GraphQLTimestamp']['output']>;
+  Node: ResolverTypeWrapper<ResolversInterfaceTypes<ResolversTypes>['Node']>;
   StatusType: StatusType;
-  Mutation: ResolverTypeWrapper<{}>;
+  Query: ResolverTypeWrapper<CodegenRecord<PropertyKey, never>>;
+  CuratedList: ResolverTypeWrapper<CuratedListMetadataModel>;
+  CuratedListWorkConnection: ResolverTypeWrapper<Omit<CuratedListWorkConnection, 'edges'> & { edges?: Maybe<Array<Maybe<ResolversTypes['CuratedListWorkEdge']>>> }>;
+  CuratedListWorkEdge: ResolverTypeWrapper<Omit<CuratedListWorkEdge, 'node'> & { node?: Maybe<ResolversTypes['Work']> }>;
+  SearchWorksResult: ResolverTypeWrapper<Omit<SearchWorksResult, 'edges'> & { edges: Array<ResolversTypes['SearchWorksResultEdge']> }>;
+  SearchWorksResultEdge: ResolverTypeWrapper<Omit<SearchWorksResultEdge, 'node'> & { node: ResolversTypes['Work'] }>;
+  TablePeriod: ResolverTypeWrapper<PeriodModel>;
+  TablePeriodItem: ResolverTypeWrapper<Omit<TablePeriodItem, 'work' | 'record' | 'recommendations'> & { work: ResolversTypes['Work'], record?: Maybe<ResolversTypes['Record']>, recommendations?: Maybe<Array<ResolversTypes['Recommendation']>> }>;
+  Recommendation: ResolverTypeWrapper<ResolversUnionTypes<ResolversTypes>['Recommendation']>;
+  RecommendationByCredit: ResolverTypeWrapper<Omit<RecommendationByCredit, 'credit' | 'related'> & { credit?: Maybe<ResolversTypes['Credit']>, related?: Maybe<Array<ResolversTypes['WorkCredit']>> }>;
+  Credit: ResolverTypeWrapper<CreditModel>;
+  WorkCredit: ResolverTypeWrapper<WorkCreditModel>;
+  CreditType: CreditType;
+  TablePeriodNotice: ResolverTypeWrapper<TablePeriodNotice>;
+  WorksChartItem: ResolverTypeWrapper<Omit<WorksChartItem, 'work'> & { work: ResolversTypes['Work'] }>;
+  Mutation: ResolverTypeWrapper<CodegenRecord<PropertyKey, never>>;
   CreateCategoryInput: CreateCategoryInput;
   CreateCategoryResult: ResolverTypeWrapper<Omit<CreateCategoryResult, 'category'> & { category: ResolversTypes['Category'] }>;
   CreatePostInput: CreatePostInput;
@@ -689,48 +720,33 @@ export type ResolversTypes = {
   CreateRecordResult: ResolverTypeWrapper<Omit<CreateRecordResult, 'record' | 'post'> & { record: ResolversTypes['Record'], post?: Maybe<ResolversTypes['Post']> }>;
   DeleteCategoryInput: DeleteCategoryInput;
   DeleteCategoryResult: ResolverTypeWrapper<Omit<DeleteCategoryResult, 'user'> & { user?: Maybe<ResolversTypes['User']> }>;
-  DeletePostInput: DeletePostInput;
-  DeletePostResult: ResolverTypeWrapper<Omit<DeletePostResult, 'record'> & { record?: Maybe<ResolversTypes['Record']> }>;
-  DeleteRecordInput: DeleteRecordInput;
-  DeleteRecordResult: ResolverTypeWrapper<Omit<DeleteRecordResult, 'user'> & { user?: Maybe<ResolversTypes['User']> }>;
   RenameCategoryInput: RenameCategoryInput;
   RenameCategoryResult: ResolverTypeWrapper<Omit<RenameCategoryResult, 'category'> & { category: ResolversTypes['Category'] }>;
   UpdateCategoryOrderInput: UpdateCategoryOrderInput;
   UpdateCategoryOrderResult: ResolverTypeWrapper<Omit<UpdateCategoryOrderResult, 'categories'> & { categories: Array<ResolversTypes['Category']> }>;
+  DeletePostInput: DeletePostInput;
+  DeletePostResult: ResolverTypeWrapper<Omit<DeletePostResult, 'record'> & { record?: Maybe<ResolversTypes['Record']> }>;
   UpdateRecordCategoryIdInput: UpdateRecordCategoryIdInput;
   UpdateRecordCategoryIdResult: ResolverTypeWrapper<Omit<UpdateRecordCategoryIdResult, 'record'> & { record: ResolversTypes['Record'] }>;
+  DeleteRecordInput: DeleteRecordInput;
+  DeleteRecordResult: ResolverTypeWrapper<Omit<DeleteRecordResult, 'user'> & { user?: Maybe<ResolversTypes['User']> }>;
   UpdateRecordRatingInput: UpdateRecordRatingInput;
   UpdateRecordRatingResult: ResolverTypeWrapper<Omit<UpdateRecordRatingResult, 'record'> & { record: ResolversTypes['Record'] }>;
   UpdateRecordTitleInput: UpdateRecordTitleInput;
   UpdateRecordTitleResult: ResolverTypeWrapper<Omit<UpdateRecordTitleResult, 'record'> & { record: ResolversTypes['Record'] }>;
-  Query: ResolverTypeWrapper<{}>;
-  CuratedList: ResolverTypeWrapper<CuratedListMetadataModel>;
-  CuratedListWorkConnection: ResolverTypeWrapper<Omit<CuratedListWorkConnection, 'edges'> & { edges?: Maybe<Array<Maybe<ResolversTypes['CuratedListWorkEdge']>>> }>;
-  CuratedListWorkEdge: ResolverTypeWrapper<Omit<CuratedListWorkEdge, 'node'> & { node?: Maybe<ResolversTypes['Work']> }>;
-  SearchWorksResult: ResolverTypeWrapper<Omit<SearchWorksResult, 'edges'> & { edges: Array<ResolversTypes['SearchWorksResultEdge']> }>;
-  SearchWorksResultEdge: ResolverTypeWrapper<Omit<SearchWorksResultEdge, 'node'> & { node: ResolversTypes['Work'] }>;
-  TablePeriod: ResolverTypeWrapper<PeriodModel>;
-  TablePeriodItem: ResolverTypeWrapper<Omit<TablePeriodItem, 'work' | 'record' | 'recommendations'> & { work: ResolversTypes['Work'], record?: Maybe<ResolversTypes['Record']>, recommendations?: Maybe<Array<ResolversTypes['Recommendation']>> }>;
-  Recommendation: ResolversTypes['RecommendationByCredit'];
-  RecommendationByCredit: ResolverTypeWrapper<Omit<RecommendationByCredit, 'credit' | 'related'> & { credit?: Maybe<ResolversTypes['Credit']>, related?: Maybe<Array<ResolversTypes['WorkCredit']>> }>;
-  Credit: ResolverTypeWrapper<CreditModel>;
-  WorkCredit: ResolverTypeWrapper<WorkCreditModel>;
-  CreditType: CreditType;
-  TablePeriodNotice: ResolverTypeWrapper<TablePeriodNotice>;
-  WorksChartItem: ResolverTypeWrapper<Omit<WorksChartItem, 'work'> & { work: ResolversTypes['Work'] }>;
 };
 
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = {
   Category: CategoryModel;
-  ID: Scalars['ID'];
-  String: Scalars['String'];
+  ID: Scalars['ID']['output'];
+  String: Scalars['String']['output'];
   Post: HistoryModel;
-  Boolean: Scalars['Boolean'];
-  Float: Scalars['Float'];
+  Boolean: Scalars['Boolean']['output'];
+  Float: Scalars['Float']['output'];
   PostConnection: Omit<PostConnection, 'nodes'> & { nodes: Array<ResolversParentTypes['Post']> };
   Record: RecordModel;
-  Int: Scalars['Int'];
+  Int: Scalars['Int']['output'];
   RecordConnection: Omit<RecordConnection, 'nodes'> & { nodes: Array<ResolversParentTypes['Record']> };
   User: UserModel;
   RecordFilters: RecordFilters;
@@ -740,9 +756,23 @@ export type ResolversParentTypes = {
   Episode: EpisodeModel;
   WorkMetadata: WorkMetadata;
   WorkSchedule: WorkSchedule;
-  GraphQLTimestamp: Scalars['GraphQLTimestamp'];
-  Node: ResolversParentTypes['Category'] | ResolversParentTypes['Post'] | ResolversParentTypes['Record'] | ResolversParentTypes['User'] | ResolversParentTypes['Work'];
-  Mutation: {};
+  GraphQLTimestamp: Scalars['GraphQLTimestamp']['output'];
+  Node: ResolversInterfaceTypes<ResolversParentTypes>['Node'];
+  Query: CodegenRecord<PropertyKey, never>;
+  CuratedList: CuratedListMetadataModel;
+  CuratedListWorkConnection: Omit<CuratedListWorkConnection, 'edges'> & { edges?: Maybe<Array<Maybe<ResolversParentTypes['CuratedListWorkEdge']>>> };
+  CuratedListWorkEdge: Omit<CuratedListWorkEdge, 'node'> & { node?: Maybe<ResolversParentTypes['Work']> };
+  SearchWorksResult: Omit<SearchWorksResult, 'edges'> & { edges: Array<ResolversParentTypes['SearchWorksResultEdge']> };
+  SearchWorksResultEdge: Omit<SearchWorksResultEdge, 'node'> & { node: ResolversParentTypes['Work'] };
+  TablePeriod: PeriodModel;
+  TablePeriodItem: Omit<TablePeriodItem, 'work' | 'record' | 'recommendations'> & { work: ResolversParentTypes['Work'], record?: Maybe<ResolversParentTypes['Record']>, recommendations?: Maybe<Array<ResolversParentTypes['Recommendation']>> };
+  Recommendation: ResolversUnionTypes<ResolversParentTypes>['Recommendation'];
+  RecommendationByCredit: Omit<RecommendationByCredit, 'credit' | 'related'> & { credit?: Maybe<ResolversParentTypes['Credit']>, related?: Maybe<Array<ResolversParentTypes['WorkCredit']>> };
+  Credit: CreditModel;
+  WorkCredit: WorkCreditModel;
+  TablePeriodNotice: TablePeriodNotice;
+  WorksChartItem: Omit<WorksChartItem, 'work'> & { work: ResolversParentTypes['Work'] };
+  Mutation: CodegenRecord<PropertyKey, never>;
   CreateCategoryInput: CreateCategoryInput;
   CreateCategoryResult: Omit<CreateCategoryResult, 'category'> & { category: ResolversParentTypes['Category'] };
   CreatePostInput: CreatePostInput;
@@ -751,34 +781,20 @@ export type ResolversParentTypes = {
   CreateRecordResult: Omit<CreateRecordResult, 'record' | 'post'> & { record: ResolversParentTypes['Record'], post?: Maybe<ResolversParentTypes['Post']> };
   DeleteCategoryInput: DeleteCategoryInput;
   DeleteCategoryResult: Omit<DeleteCategoryResult, 'user'> & { user?: Maybe<ResolversParentTypes['User']> };
-  DeletePostInput: DeletePostInput;
-  DeletePostResult: Omit<DeletePostResult, 'record'> & { record?: Maybe<ResolversParentTypes['Record']> };
-  DeleteRecordInput: DeleteRecordInput;
-  DeleteRecordResult: Omit<DeleteRecordResult, 'user'> & { user?: Maybe<ResolversParentTypes['User']> };
   RenameCategoryInput: RenameCategoryInput;
   RenameCategoryResult: Omit<RenameCategoryResult, 'category'> & { category: ResolversParentTypes['Category'] };
   UpdateCategoryOrderInput: UpdateCategoryOrderInput;
   UpdateCategoryOrderResult: Omit<UpdateCategoryOrderResult, 'categories'> & { categories: Array<ResolversParentTypes['Category']> };
+  DeletePostInput: DeletePostInput;
+  DeletePostResult: Omit<DeletePostResult, 'record'> & { record?: Maybe<ResolversParentTypes['Record']> };
   UpdateRecordCategoryIdInput: UpdateRecordCategoryIdInput;
   UpdateRecordCategoryIdResult: Omit<UpdateRecordCategoryIdResult, 'record'> & { record: ResolversParentTypes['Record'] };
+  DeleteRecordInput: DeleteRecordInput;
+  DeleteRecordResult: Omit<DeleteRecordResult, 'user'> & { user?: Maybe<ResolversParentTypes['User']> };
   UpdateRecordRatingInput: UpdateRecordRatingInput;
   UpdateRecordRatingResult: Omit<UpdateRecordRatingResult, 'record'> & { record: ResolversParentTypes['Record'] };
   UpdateRecordTitleInput: UpdateRecordTitleInput;
   UpdateRecordTitleResult: Omit<UpdateRecordTitleResult, 'record'> & { record: ResolversParentTypes['Record'] };
-  Query: {};
-  CuratedList: CuratedListMetadataModel;
-  CuratedListWorkConnection: Omit<CuratedListWorkConnection, 'edges'> & { edges?: Maybe<Array<Maybe<ResolversParentTypes['CuratedListWorkEdge']>>> };
-  CuratedListWorkEdge: Omit<CuratedListWorkEdge, 'node'> & { node?: Maybe<ResolversParentTypes['Work']> };
-  SearchWorksResult: Omit<SearchWorksResult, 'edges'> & { edges: Array<ResolversParentTypes['SearchWorksResultEdge']> };
-  SearchWorksResultEdge: Omit<SearchWorksResultEdge, 'node'> & { node: ResolversParentTypes['Work'] };
-  TablePeriod: PeriodModel;
-  TablePeriodItem: Omit<TablePeriodItem, 'work' | 'record' | 'recommendations'> & { work: ResolversParentTypes['Work'], record?: Maybe<ResolversParentTypes['Record']>, recommendations?: Maybe<Array<ResolversParentTypes['Recommendation']>> };
-  Recommendation: ResolversParentTypes['RecommendationByCredit'];
-  RecommendationByCredit: Omit<RecommendationByCredit, 'credit' | 'related'> & { credit?: Maybe<ResolversParentTypes['Credit']>, related?: Maybe<Array<ResolversParentTypes['WorkCredit']>> };
-  Credit: CreditModel;
-  WorkCredit: WorkCreditModel;
-  TablePeriodNotice: TablePeriodNotice;
-  WorksChartItem: Omit<WorksChartItem, 'work'> & { work: ResolversParentTypes['Work'] };
 };
 
 export type CategoryResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['Category'] = ResolversParentTypes['Category']> = {
@@ -808,7 +824,6 @@ export type PostResolvers<ContextType = MercuriusContext, ParentType extends Res
 export type PostConnectionResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['PostConnection'] = ResolversParentTypes['PostConnection']> = {
   nodes?: Resolver<Array<ResolversTypes['Post']>, ParentType, ContextType>;
   hasMore?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type RecordResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['Record'] = ResolversParentTypes['Record']> = {
@@ -829,7 +844,6 @@ export type RecordResolvers<ContextType = MercuriusContext, ParentType extends R
 
 export type RecordConnectionResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['RecordConnection'] = ResolversParentTypes['RecordConnection']> = {
   nodes?: Resolver<Array<ResolversTypes['Record']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type UserResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
@@ -853,19 +867,16 @@ export type RecordFiltersResolvers<ContextType = MercuriusContext, ParentType ex
   filteredCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   statusType?: Resolver<ResolversTypes['RecordFilter'], ParentType, ContextType>;
   categoryId?: Resolver<ResolversTypes['RecordFilter'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type RecordFilterResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['RecordFilter'] = ResolversParentTypes['RecordFilter']> = {
   allCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   items?: Resolver<Array<ResolversTypes['RecordFilterItem']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type RecordFilterItemResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['RecordFilterItem'] = ResolversParentTypes['RecordFilterItem']> = {
   key?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type WorkResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['Work'] = ResolversParentTypes['Work']> = {
@@ -887,7 +898,6 @@ export type EpisodeResolvers<ContextType = MercuriusContext, ParentType extends 
   postCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   userCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   suspendedUserCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type WorkMetadataResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['WorkMetadata'] = ResolversParentTypes['WorkMetadata']> = {
@@ -900,7 +910,6 @@ export type WorkMetadataResolvers<ContextType = MercuriusContext, ParentType ext
   annUrl?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   durationMinutes?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   schedules?: Resolver<Maybe<Array<ResolversTypes['WorkSchedule']>>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type WorkScheduleResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['WorkSchedule'] = ResolversParentTypes['WorkSchedule']> = {
@@ -908,7 +917,6 @@ export type WorkScheduleResolvers<ContextType = MercuriusContext, ParentType ext
   date?: Resolver<Maybe<ResolversTypes['GraphQLTimestamp']>, ParentType, ContextType>;
   datePrecision?: Resolver<Maybe<ResolversTypes['DatePrecision']>, ParentType, ContextType>;
   broadcasts?: Resolver<Maybe<Array<ResolversTypes['String']>>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export interface GraphQLTimestampScalarConfig extends GraphQLScalarTypeConfig<ResolversTypes['GraphQLTimestamp'], any> {
@@ -917,92 +925,9 @@ export interface GraphQLTimestampScalarConfig extends GraphQLScalarTypeConfig<Re
 
 export type NodeResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['Node'] = ResolversParentTypes['Node']> = {
   resolveType: TypeResolveFn<'Category' | 'Post' | 'Record' | 'User' | 'Work', ParentType, ContextType>;
-  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-};
-
-export type MutationResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
-  _empty?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
-  createCategory?: Resolver<ResolversTypes['CreateCategoryResult'], ParentType, ContextType, RequireFields<MutationcreateCategoryArgs, 'input'>>;
-  createPost?: Resolver<ResolversTypes['CreatePostResult'], ParentType, ContextType, RequireFields<MutationcreatePostArgs, 'input'>>;
-  createRecord?: Resolver<ResolversTypes['CreateRecordResult'], ParentType, ContextType, RequireFields<MutationcreateRecordArgs, 'input'>>;
-  deleteCategory?: Resolver<ResolversTypes['DeleteCategoryResult'], ParentType, ContextType, RequireFields<MutationdeleteCategoryArgs, 'input'>>;
-  deletePost?: Resolver<ResolversTypes['DeletePostResult'], ParentType, ContextType, RequireFields<MutationdeletePostArgs, 'input'>>;
-  deleteRecord?: Resolver<ResolversTypes['DeleteRecordResult'], ParentType, ContextType, RequireFields<MutationdeleteRecordArgs, 'input'>>;
-  renameCategory?: Resolver<ResolversTypes['RenameCategoryResult'], ParentType, ContextType, RequireFields<MutationrenameCategoryArgs, 'input'>>;
-  updateCategoryOrder?: Resolver<ResolversTypes['UpdateCategoryOrderResult'], ParentType, ContextType, RequireFields<MutationupdateCategoryOrderArgs, 'input'>>;
-  updateRecordCategoryId?: Resolver<ResolversTypes['UpdateRecordCategoryIdResult'], ParentType, ContextType, RequireFields<MutationupdateRecordCategoryIdArgs, 'input'>>;
-  updateRecordRating?: Resolver<ResolversTypes['UpdateRecordRatingResult'], ParentType, ContextType, RequireFields<MutationupdateRecordRatingArgs, 'input'>>;
-  updateRecordTitle?: Resolver<ResolversTypes['UpdateRecordTitleResult'], ParentType, ContextType, RequireFields<MutationupdateRecordTitleArgs, 'input'>>;
-};
-
-export type CreateCategoryResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['CreateCategoryResult'] = ResolversParentTypes['CreateCategoryResult']> = {
-  category?: Resolver<ResolversTypes['Category'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type CreatePostResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['CreatePostResult'] = ResolversParentTypes['CreatePostResult']> = {
-  post?: Resolver<ResolversTypes['Post'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type CreateRecordResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['CreateRecordResult'] = ResolversParentTypes['CreateRecordResult']> = {
-  record?: Resolver<ResolversTypes['Record'], ParentType, ContextType>;
-  post?: Resolver<Maybe<ResolversTypes['Post']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type DeleteCategoryResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['DeleteCategoryResult'] = ResolversParentTypes['DeleteCategoryResult']> = {
-  deleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type DeletePostResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['DeletePostResult'] = ResolversParentTypes['DeletePostResult']> = {
-  deleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  record?: Resolver<Maybe<ResolversTypes['Record']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type DeleteRecordResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['DeleteRecordResult'] = ResolversParentTypes['DeleteRecordResult']> = {
-  deleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
-  user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type RenameCategoryResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['RenameCategoryResult'] = ResolversParentTypes['RenameCategoryResult']> = {
-  category?: Resolver<ResolversTypes['Category'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type UpdateCategoryOrderResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['UpdateCategoryOrderResult'] = ResolversParentTypes['UpdateCategoryOrderResult']> = {
-  categories?: Resolver<Array<ResolversTypes['Category']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type UpdateRecordCategoryIdResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['UpdateRecordCategoryIdResult'] = ResolversParentTypes['UpdateRecordCategoryIdResult']> = {
-  record?: Resolver<ResolversTypes['Record'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type UpdateRecordRatingResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['UpdateRecordRatingResult'] = ResolversParentTypes['UpdateRecordRatingResult']> = {
-  record?: Resolver<ResolversTypes['Record'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
-};
-
-export type UpdateRecordTitleResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['UpdateRecordTitleResult'] = ResolversParentTypes['UpdateRecordTitleResult']> = {
-  record?: Resolver<ResolversTypes['Record'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type QueryResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
-  currentUser?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
-  user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryuserArgs, 'id'>>;
-  userByName?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryuserByNameArgs, 'name'>>;
-  timeline?: Resolver<Maybe<Array<Maybe<ResolversTypes['Post']>>>, ParentType, ContextType, Partial<QuerytimelineArgs>>;
-  work?: Resolver<Maybe<ResolversTypes['Work']>, ParentType, ContextType, RequireFields<QueryworkArgs, 'id'>>;
-  workByTitle?: Resolver<Maybe<ResolversTypes['Work']>, ParentType, ContextType, RequireFields<QueryworkByTitleArgs, 'title'>>;
-  post?: Resolver<Maybe<ResolversTypes['Post']>, ParentType, ContextType, RequireFields<QuerypostArgs, 'id'>>;
-  record?: Resolver<Maybe<ResolversTypes['Record']>, ParentType, ContextType, RequireFields<QueryrecordArgs, 'id'>>;
   curatedLists?: Resolver<Array<ResolversTypes['CuratedList']>, ParentType, ContextType>;
   curatedList?: Resolver<Maybe<ResolversTypes['CuratedList']>, ParentType, ContextType, RequireFields<QuerycuratedListArgs, 'id'>>;
   searchWorks?: Resolver<Maybe<ResolversTypes['SearchWorksResult']>, ParentType, ContextType, RequireFields<QuerysearchWorksArgs, 'query'>>;
@@ -1011,35 +936,38 @@ export type QueryResolvers<ContextType = MercuriusContext, ParentType extends Re
   tablePeriods?: Resolver<Array<ResolversTypes['TablePeriod']>, ParentType, ContextType>;
   tablePeriodNotice?: Resolver<Maybe<ResolversTypes['TablePeriodNotice']>, ParentType, ContextType>;
   weeklyWorksChart?: Resolver<Array<ResolversTypes['WorksChartItem']>, ParentType, ContextType, RequireFields<QueryweeklyWorksChartArgs, 'limit'>>;
+  currentUser?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
+  user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryuserArgs, 'id'>>;
+  userByName?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType, RequireFields<QueryuserByNameArgs, 'name'>>;
+  timeline?: Resolver<Maybe<Array<Maybe<ResolversTypes['Post']>>>, ParentType, ContextType, Partial<QuerytimelineArgs>>;
+  work?: Resolver<Maybe<ResolversTypes['Work']>, ParentType, ContextType, RequireFields<QueryworkArgs, 'id'>>;
+  workByTitle?: Resolver<Maybe<ResolversTypes['Work']>, ParentType, ContextType, RequireFields<QueryworkByTitleArgs, 'title'>>;
+  post?: Resolver<Maybe<ResolversTypes['Post']>, ParentType, ContextType, RequireFields<QuerypostArgs, 'id'>>;
+  record?: Resolver<Maybe<ResolversTypes['Record']>, ParentType, ContextType, RequireFields<QueryrecordArgs, 'id'>>;
 };
 
 export type CuratedListResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['CuratedList'] = ResolversParentTypes['CuratedList']> = {
   id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   works?: Resolver<Maybe<ResolversTypes['CuratedListWorkConnection']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type CuratedListWorkConnectionResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['CuratedListWorkConnection'] = ResolversParentTypes['CuratedListWorkConnection']> = {
   edges?: Resolver<Maybe<Array<Maybe<ResolversTypes['CuratedListWorkEdge']>>>, ParentType, ContextType>;
   totalCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type CuratedListWorkEdgeResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['CuratedListWorkEdge'] = ResolversParentTypes['CuratedListWorkEdge']> = {
   node?: Resolver<Maybe<ResolversTypes['Work']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type SearchWorksResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['SearchWorksResult'] = ResolversParentTypes['SearchWorksResult']> = {
   edges?: Resolver<Array<ResolversTypes['SearchWorksResultEdge']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type SearchWorksResultEdgeResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['SearchWorksResultEdge'] = ResolversParentTypes['SearchWorksResultEdge']> = {
   node?: Resolver<ResolversTypes['Work'], ParentType, ContextType>;
   recordCount?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type TablePeriodResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['TablePeriod'] = ResolversParentTypes['TablePeriod']> = {
@@ -1049,7 +977,6 @@ export type TablePeriodResolvers<ContextType = MercuriusContext, ParentType exte
   isCurrent?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   isRecommendationEnabled?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
   items?: Resolver<Array<ResolversTypes['TablePeriodItem']>, ParentType, ContextType, RequireFields<TablePerioditemsArgs, 'onlyAdded' | 'withRecommendations'>>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type TablePeriodItemResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['TablePeriodItem'] = ResolversParentTypes['TablePeriodItem']> = {
@@ -1058,7 +985,6 @@ export type TablePeriodItemResolvers<ContextType = MercuriusContext, ParentType 
   record?: Resolver<Maybe<ResolversTypes['Record']>, ParentType, ContextType>;
   recommendations?: Resolver<Maybe<Array<ResolversTypes['Recommendation']>>, ParentType, ContextType>;
   recommendationScore?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type RecommendationResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['Recommendation'] = ResolversParentTypes['Recommendation']> = {
@@ -1076,21 +1002,18 @@ export type CreditResolvers<ContextType = MercuriusContext, ParentType extends R
   type?: Resolver<Maybe<ResolversTypes['CreditType']>, ParentType, ContextType>;
   name?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
   personId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type WorkCreditResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['WorkCredit'] = ResolversParentTypes['WorkCredit']> = {
   workId?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
   workTitle?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   type?: Resolver<Maybe<ResolversTypes['CreditType']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type TablePeriodNoticeResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['TablePeriodNotice'] = ResolversParentTypes['TablePeriodNotice']> = {
   id?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   content?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   showUntil?: Resolver<Maybe<ResolversTypes['GraphQLTimestamp']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
 };
 
 export type WorksChartItemResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['WorksChartItem'] = ResolversParentTypes['WorksChartItem']> = {
@@ -1098,7 +1021,69 @@ export type WorksChartItemResolvers<ContextType = MercuriusContext, ParentType e
   work?: Resolver<ResolversTypes['Work'], ParentType, ContextType>;
   diff?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
   sign?: Resolver<Maybe<ResolversTypes['Int']>, ParentType, ContextType>;
-  isTypeOf?: IsTypeOfResolverFn<ParentType, ContextType>;
+};
+
+export type MutationResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['Mutation'] = ResolversParentTypes['Mutation']> = {
+  _empty?: Resolver<Maybe<ResolversTypes['Boolean']>, ParentType, ContextType>;
+  createCategory?: Resolver<ResolversTypes['CreateCategoryResult'], ParentType, ContextType, RequireFields<MutationcreateCategoryArgs, 'input'>>;
+  createPost?: Resolver<ResolversTypes['CreatePostResult'], ParentType, ContextType, RequireFields<MutationcreatePostArgs, 'input'>>;
+  createRecord?: Resolver<ResolversTypes['CreateRecordResult'], ParentType, ContextType, RequireFields<MutationcreateRecordArgs, 'input'>>;
+  deleteCategory?: Resolver<ResolversTypes['DeleteCategoryResult'], ParentType, ContextType, RequireFields<MutationdeleteCategoryArgs, 'input'>>;
+  renameCategory?: Resolver<ResolversTypes['RenameCategoryResult'], ParentType, ContextType, RequireFields<MutationrenameCategoryArgs, 'input'>>;
+  updateCategoryOrder?: Resolver<ResolversTypes['UpdateCategoryOrderResult'], ParentType, ContextType, RequireFields<MutationupdateCategoryOrderArgs, 'input'>>;
+  deletePost?: Resolver<ResolversTypes['DeletePostResult'], ParentType, ContextType, RequireFields<MutationdeletePostArgs, 'input'>>;
+  updateRecordCategoryId?: Resolver<ResolversTypes['UpdateRecordCategoryIdResult'], ParentType, ContextType, RequireFields<MutationupdateRecordCategoryIdArgs, 'input'>>;
+  deleteRecord?: Resolver<ResolversTypes['DeleteRecordResult'], ParentType, ContextType, RequireFields<MutationdeleteRecordArgs, 'input'>>;
+  updateRecordRating?: Resolver<ResolversTypes['UpdateRecordRatingResult'], ParentType, ContextType, RequireFields<MutationupdateRecordRatingArgs, 'input'>>;
+  updateRecordTitle?: Resolver<ResolversTypes['UpdateRecordTitleResult'], ParentType, ContextType, RequireFields<MutationupdateRecordTitleArgs, 'input'>>;
+};
+
+export type CreateCategoryResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['CreateCategoryResult'] = ResolversParentTypes['CreateCategoryResult']> = {
+  category?: Resolver<ResolversTypes['Category'], ParentType, ContextType>;
+};
+
+export type CreatePostResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['CreatePostResult'] = ResolversParentTypes['CreatePostResult']> = {
+  post?: Resolver<ResolversTypes['Post'], ParentType, ContextType>;
+};
+
+export type CreateRecordResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['CreateRecordResult'] = ResolversParentTypes['CreateRecordResult']> = {
+  record?: Resolver<ResolversTypes['Record'], ParentType, ContextType>;
+  post?: Resolver<Maybe<ResolversTypes['Post']>, ParentType, ContextType>;
+};
+
+export type DeleteCategoryResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['DeleteCategoryResult'] = ResolversParentTypes['DeleteCategoryResult']> = {
+  deleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
+};
+
+export type RenameCategoryResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['RenameCategoryResult'] = ResolversParentTypes['RenameCategoryResult']> = {
+  category?: Resolver<ResolversTypes['Category'], ParentType, ContextType>;
+};
+
+export type UpdateCategoryOrderResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['UpdateCategoryOrderResult'] = ResolversParentTypes['UpdateCategoryOrderResult']> = {
+  categories?: Resolver<Array<ResolversTypes['Category']>, ParentType, ContextType>;
+};
+
+export type DeletePostResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['DeletePostResult'] = ResolversParentTypes['DeletePostResult']> = {
+  deleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  record?: Resolver<Maybe<ResolversTypes['Record']>, ParentType, ContextType>;
+};
+
+export type UpdateRecordCategoryIdResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['UpdateRecordCategoryIdResult'] = ResolversParentTypes['UpdateRecordCategoryIdResult']> = {
+  record?: Resolver<ResolversTypes['Record'], ParentType, ContextType>;
+};
+
+export type DeleteRecordResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['DeleteRecordResult'] = ResolversParentTypes['DeleteRecordResult']> = {
+  deleted?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  user?: Resolver<Maybe<ResolversTypes['User']>, ParentType, ContextType>;
+};
+
+export type UpdateRecordRatingResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['UpdateRecordRatingResult'] = ResolversParentTypes['UpdateRecordRatingResult']> = {
+  record?: Resolver<ResolversTypes['Record'], ParentType, ContextType>;
+};
+
+export type UpdateRecordTitleResultResolvers<ContextType = MercuriusContext, ParentType extends ResolversParentTypes['UpdateRecordTitleResult'] = ResolversParentTypes['UpdateRecordTitleResult']> = {
+  record?: Resolver<ResolversTypes['Record'], ParentType, ContextType>;
 };
 
 export type Resolvers<ContextType = MercuriusContext> = {
@@ -1117,18 +1102,6 @@ export type Resolvers<ContextType = MercuriusContext> = {
   WorkSchedule?: WorkScheduleResolvers<ContextType>;
   GraphQLTimestamp?: GraphQLScalarType;
   Node?: NodeResolvers<ContextType>;
-  Mutation?: MutationResolvers<ContextType>;
-  CreateCategoryResult?: CreateCategoryResultResolvers<ContextType>;
-  CreatePostResult?: CreatePostResultResolvers<ContextType>;
-  CreateRecordResult?: CreateRecordResultResolvers<ContextType>;
-  DeleteCategoryResult?: DeleteCategoryResultResolvers<ContextType>;
-  DeletePostResult?: DeletePostResultResolvers<ContextType>;
-  DeleteRecordResult?: DeleteRecordResultResolvers<ContextType>;
-  RenameCategoryResult?: RenameCategoryResultResolvers<ContextType>;
-  UpdateCategoryOrderResult?: UpdateCategoryOrderResultResolvers<ContextType>;
-  UpdateRecordCategoryIdResult?: UpdateRecordCategoryIdResultResolvers<ContextType>;
-  UpdateRecordRatingResult?: UpdateRecordRatingResultResolvers<ContextType>;
-  UpdateRecordTitleResult?: UpdateRecordTitleResultResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   CuratedList?: CuratedListResolvers<ContextType>;
   CuratedListWorkConnection?: CuratedListWorkConnectionResolvers<ContextType>;
@@ -1143,5 +1116,17 @@ export type Resolvers<ContextType = MercuriusContext> = {
   WorkCredit?: WorkCreditResolvers<ContextType>;
   TablePeriodNotice?: TablePeriodNoticeResolvers<ContextType>;
   WorksChartItem?: WorksChartItemResolvers<ContextType>;
+  Mutation?: MutationResolvers<ContextType>;
+  CreateCategoryResult?: CreateCategoryResultResolvers<ContextType>;
+  CreatePostResult?: CreatePostResultResolvers<ContextType>;
+  CreateRecordResult?: CreateRecordResultResolvers<ContextType>;
+  DeleteCategoryResult?: DeleteCategoryResultResolvers<ContextType>;
+  RenameCategoryResult?: RenameCategoryResultResolvers<ContextType>;
+  UpdateCategoryOrderResult?: UpdateCategoryOrderResultResolvers<ContextType>;
+  DeletePostResult?: DeletePostResultResolvers<ContextType>;
+  UpdateRecordCategoryIdResult?: UpdateRecordCategoryIdResultResolvers<ContextType>;
+  DeleteRecordResult?: DeleteRecordResultResolvers<ContextType>;
+  UpdateRecordRatingResult?: UpdateRecordRatingResultResolvers<ContextType>;
+  UpdateRecordTitleResult?: UpdateRecordTitleResultResolvers<ContextType>;
 };
 

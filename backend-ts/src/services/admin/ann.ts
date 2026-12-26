@@ -1,5 +1,5 @@
 import { Work } from "src/entities/work.entity";
-import $, * as cheerio from 'cheerio';
+import * as cheerio from 'cheerio';
 import got from 'got';
 import { LATEST_WORK_METADATA_VERSION, Schedule, WorkMetadata } from "src/schemas/work_metadata";
 import { Temporal } from '@js-temporal/polyfill'
@@ -10,7 +10,9 @@ import { db } from "src/database";
 import { getOrCreateCompany } from "./company";
 import { getOrCreatePerson } from "./person";
 
-export type GetAnnMetadataResult = cheerio.Cheerio<cheerio.Element>
+const $ = cheerio.load('')
+
+export type GetAnnMetadataResult = cheerio.Cheerio<any>
 
 export async function getAnnMetadata(annId: string): Promise<GetAnnMetadataResult> {
   const response = await got.get(`https://cdn.animenewsnetwork.com/encyclopedia/api.xml?anime=${annId}`).text()
@@ -86,7 +88,7 @@ export async function importAnnMetadata(work: Work, anime: GetAnnMetadataResult)
   await db.save(casts)
 }
 
-async function getStudios(anime: cheerio.Cheerio<cheerio.Element>): Promise<string[] | null> {
+async function getStudios(anime: cheerio.Cheerio<any>): Promise<string[] | null> {
   const companyEls = anime.find('credit')
     .filter((_, el) => $(el).find('task').text() == 'Animation Production')
     .map((_, el) => $(el).find('company'))
@@ -100,7 +102,7 @@ async function getStudios(anime: cheerio.Cheerio<cheerio.Element>): Promise<stri
   }))
 }
 
-function getDurationMinutes(anime: cheerio.Cheerio<cheerio.Element>): number | null {
+function getDurationMinutes(anime: cheerio.Cheerio<any>): number | null {
   const els = anime.find('info[type="Running time"]')
   if (!els.length) return null
   const text = els.first().text()
@@ -109,7 +111,7 @@ function getDurationMinutes(anime: cheerio.Cheerio<cheerio.Element>): number | n
   return result < 20 ? result : null
 }
 
-function getSchedules(anime: cheerio.Cheerio<cheerio.Element>): {[country: string]: Schedule} {
+function getSchedules(anime: cheerio.Cheerio<any>): {[country: string]: Schedule} {
   const els = anime.find('info[type="Vintage"]')
   if (!els.length) return {}
   const s = els.first().text()

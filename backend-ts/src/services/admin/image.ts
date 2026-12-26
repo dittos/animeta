@@ -6,7 +6,8 @@ import { Storage } from '@google-cloud/storage';
 import * as tempy from "tempy";
 import * as cuid from "cuid";
 import { getAnnMetadata } from "./ann";
-import cheerio from 'cheerio';
+import * as cheerio from 'cheerio';
+const $ = cheerio.load('');
 import { db } from 'src/database';
 import { Work } from 'src/entities/work.entity';
 
@@ -35,7 +36,7 @@ export async function downloadAnnPoster(annId: string, outFile: string) {
   const images = anime.find('info[type="Picture"] img')
   let fullsrc: string | null = null
   for (const image of images.toArray()) {
-    let src = cheerio(image).attr('src')
+    let src = $(image).attr('src')
     if (!src) continue
     if (src.includes('full'))
       fullsrc = src
