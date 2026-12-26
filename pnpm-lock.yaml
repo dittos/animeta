@@ -4,6 +4,8 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+packageExtensionsChecksum: sha256-NpWEUBhMTdgNNRMsmoHuaKUGjffGWkNb/Cn7cUCkNgE=
+
 patchedDependencies:
   mercurius-codegen@3.3.1: a4ad1a00692f0603883be75676f7c7988e94abc3f20bf7c9b8253002c805a0db
 
@@ -16321,6 +16323,8 @@ snapshots:
       lodash: 4.17.21
       nanoid: 3.3.11
       path-to-regexp: 1.8.0
+      react: 17.0.2
+      react-dom: 17.0.2(react@17.0.2)
       rxjs: 6.6.7
 
   oauth@0.9.15: {}
