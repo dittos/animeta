@@ -13,26 +13,26 @@
     font-size: 14px;
     padding: 10px 0;
 
-    :global(.twitter-typeahead) {
-        width: 100%;
-    }
-
-    :global(.tt-input) {
-        height: 32px;
-        padding: 0 8px;
-        border: 1px solid @color-border;
-        border-radius: 4px;
-        background: @color-bg-lightest;
-        width: 100%;
-        box-sizing: border-box;
-
-        &:focus {
-            border-color: @color-primary;
-        }
-    }
-
     @media (min-width: 769px) {
         display: none;
+    }
+}
+
+.typeaheadWrapper {
+    width: 100%;
+}
+
+.typeaheadInput {
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid @color-border;
+    border-radius: 4px;
+    background: @color-bg-lightest;
+    width: 100%;
+    box-sizing: border-box;
+
+    &:focus {
+        border-color: @color-primary;
     }
 }
 

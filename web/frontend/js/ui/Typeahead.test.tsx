@@ -3,6 +3,7 @@ import * as ReactDOM from 'react-dom';
 import { act, Simulate } from 'react-dom/test-utils';
 import { describe, expect, test, vi } from 'vitest';
 import Typeahead, { TypeaheadHandle } from './Typeahead';
+import styles from './Typeahead.module.less';
 
 function mount(element: React.ReactElement) {
   const container = document.createElement('div');
@@ -40,13 +41,13 @@ describe('Typeahead', () => {
       />
     );
     const input = container.querySelector('input')!;
-    expect(container.querySelector('.twitter-typeahead')).toBeTruthy();
+    expect(container.querySelector(`.${styles.wrapper}`)).toBeTruthy();
 
     await act(async () => {
       Simulate.change(input, { target: { value: 'f' } as any });
       await Promise.resolve();
     });
-    const suggestions = container.querySelectorAll('.tt-suggestion');
+    const suggestions = container.querySelectorAll(`.${styles.suggestion}`);
     expect(suggestions.length).toBe(2);
     expect(suggestions[0].textContent).toBe('foo');
 
@@ -90,7 +91,7 @@ describe('Typeahead', () => {
     act(() => {
       Simulate.keyDown(input, { key: 'ArrowDown' });
     });
-    expect(container.querySelectorAll('.tt-cursor').length).toBe(1);
+    expect(container.querySelectorAll(`.${styles.activeSuggestion}`).length).toBe(1);
 
     act(() => {
       Simulate.keyDown(input, { key: 'Enter' });
@@ -130,15 +131,13 @@ describe('Typeahead', () => {
       resolveFirst([{ title: 'first', recordCount: 1 }]);
       await Promise.resolve();
     });
-    expect(container.querySelectorAll('.tt-suggestion').length).toBe(1);
-    expect(container.querySelector('.tt-suggestion')!.textContent).toBe('second');
+    expect(container.querySelectorAll(`.${styles.suggestion}`).length).toBe(1);
+    expect(container.querySelector(`.${styles.suggestion}`)!.textContent).toBe('second');
 
     act(() => {
       Simulate.blur(input);
     });
-    expect(container.querySelector('.tt-dropdown-menu')!.getAttribute('style')).toContain(
-      'display: none'
-    );
+    expect(container.querySelector(`.${styles.dropdown}`)).toBeNull();
     unmount();
   });
 });

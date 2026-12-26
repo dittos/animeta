@@ -1,4 +1,5 @@
 import * as React from 'react';
+import styles from './Typeahead.module.less';
 
 export type TypeaheadSource<T> = (query: string) => Promise<T[]>;
 
@@ -22,6 +23,10 @@ export type TypeaheadProps<T> = {
   placeholder?: string;
   type?: string;
   className?: string;
+  wrapperClassName?: string;
+  dropdownClassName?: string;
+  suggestionClassName?: string;
+  activeSuggestionClassName?: string;
   delay?: number;
 };
 
@@ -31,35 +36,9 @@ function defaultGetSuggestionValue(item: any): string {
   return item.title;
 }
 
-const wrapperStyle: React.CSSProperties = {
-  position: 'relative',
-  display: 'inline-block',
-};
-
-const inputStyle: React.CSSProperties = {
-  position: 'relative',
-  verticalAlign: 'top',
-};
-
-const dropdownStyle: React.CSSProperties = {
-  position: 'absolute',
-  top: '100%',
-  left: '0',
-  zIndex: 100,
-};
-
-const suggestionsStyle: React.CSSProperties = {
-  display: 'block',
-};
-
-const suggestionStyle: React.CSSProperties = {
-  whiteSpace: 'nowrap',
-  cursor: 'pointer',
-};
-
-const suggestionContentStyle: React.CSSProperties = {
-  whiteSpace: 'normal',
-};
+function cx(...classes: Array<string | undefined | false>) {
+  return classes.filter(Boolean).join(' ');
+}
 
 function TypeaheadInner<T>(
   {
@@ -73,6 +52,10 @@ function TypeaheadInner<T>(
     placeholder,
     type = 'text',
     className,
+    wrapperClassName,
+    dropdownClassName,
+    suggestionClassName,
+    activeSuggestionClassName,
     delay = 200,
   }: TypeaheadProps<T>,
   ref: React.Ref<TypeaheadHandle>
@@ -272,15 +255,13 @@ function TypeaheadInner<T>(
   }));
 
   const showDropdown = isOpen && suggestions.length > 0;
-  const inputClassName = className ? `tt-input ${className}` : 'tt-input';
 
   return (
-    <span className="twitter-typeahead" style={wrapperStyle}>
+    <span className={cx(styles.wrapper, wrapperClassName)}>
       <input
         ref={inputRef}
         type={type}
-        className={inputClassName}
-        style={inputStyle}
+        className={cx(styles.input, className)}
         value={value}
         placeholder={placeholder}
         role="combobox"
@@ -298,40 +279,44 @@ function TypeaheadInner<T>(
         onKeyDown={handleKeyDown}
         onBlur={handleBlur}
       />
-      <span
-        ref={dropdownRef}
-        className="tt-dropdown-menu"
-        style={{ ...dropdownStyle, display: showDropdown ? 'block' : 'none' }}
-        onMouseDown={event => event.preventDefault()}
-      >
+      {showDropdown && (
         <span
-          id={listIdRef.current}
-          role="listbox"
-          className="tt-suggestions"
-          style={suggestionsStyle}
+          ref={dropdownRef}
+          className={cx(styles.dropdown, dropdownClassName)}
+          onMouseDown={event => event.preventDefault()}
         >
-          {suggestions.map((item, index) => (
-            <div
-              key={index}
-              id={`${listIdRef.current}-${index}`}
-              role="option"
-              aria-selected={index === activeIndex}
-              className={
-                index === activeIndex
-                  ? 'tt-suggestion tt-cursor'
-                  : 'tt-suggestion'
-              }
-              style={suggestionStyle}
-              onMouseEnter={() => setActiveIndex(index)}
-              onClick={() => select(item)}
-            >
-              <span style={suggestionContentStyle}>
-                {renderSuggestion(item, query)}
-              </span>
-            </div>
-          ))}
+          <span
+            id={listIdRef.current}
+            role="listbox"
+            className={styles.suggestions}
+          >
+            {suggestions.map((item, index) => (
+              <div
+                key={index}
+                ref={index === activeIndex ? activeOptionRef : undefined}
+                id={`${listIdRef.current}-${index}`}
+                role="option"
+                aria-selected={index === activeIndex}
+                className={cx(
+                  styles.suggestion,
+                  suggestionClassName,
+                  index === activeIndex &&
+                    (activeSuggestionClassName || styles.activeSuggestion)
+                )}
+                onMouseEnter={() => {
+                  shouldScrollActiveRef.current = false;
+                  setActiveIndex(index);
+                }}
+                onClick={() => select(item)}
+              >
+                <span className={styles.suggestionContent}>
+                  {renderSuggestion(item, query)}
+                </span>
+              </div>
+            ))}
+          </span>
         </span>
-      </span>
+      )}
     </span>
   );
 }

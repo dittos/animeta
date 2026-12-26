@@ -6,6 +6,8 @@ import { SearchResultItem } from '../../../shared/client';
 
 class SearchInput extends React.Component<{
   onSelect?(title: string): void;
+  wrapperClassName?: string;
+  inputClassName?: string;
 }> {
   static contextType = ControllerContext;
   private typeahead = React.createRef<TypeaheadHandle>();
@@ -14,8 +16,10 @@ class SearchInput extends React.Component<{
     return (
       <Typeahead
         ref={this.typeahead}
+        className={this.props.inputClassName}
         type="search"
         placeholder="검색할 작품명 입력"
+        wrapperClassName={this.props.wrapperClassName}
         source={searchSource}
         renderSuggestion={renderSearchSuggestion}
         onSelect={this._onItemSelect}

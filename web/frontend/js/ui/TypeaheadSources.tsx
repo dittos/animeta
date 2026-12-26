@@ -2,6 +2,7 @@ import * as React from 'react';
 import { SearchResultItem } from '../../../shared/client';
 import { API } from '../ApiClient';
 import { TypeaheadSource } from './Typeahead';
+import styles from './Typeahead.module.less';
 
 export function cachingSource<T>(
   source: TypeaheadSource<T>,
@@ -46,8 +47,8 @@ export const suggestSource = cachingSource<SearchResultItem>(
 export function SuggestionContent({ item }: { item: SearchResultItem }) {
   return (
     <>
-      <span className="title">{item.title}</span>{' '}
-      <span className="count">{item.recordCount}명 기록</span>
+      <span>{item.title}</span>{' '}
+      <span className={styles.count}>{item.recordCount}명 기록</span>
     </>
   );
 }
@@ -64,17 +65,15 @@ export function HighlightedText({
   query: string;
 }) {
   if (!query) {
-    return <span className="title">{text}</span>;
+    return <span>{text}</span>;
   }
   const pattern = new RegExp(`(${escapeRegExp(query)})`, 'ig');
   const parts = text.split(pattern);
   return (
-    <span className="title">
+    <span>
       {parts.map((part, index) =>
         part.toLowerCase() === query.toLowerCase() ? (
-          <strong key={index} className="tt-highlight">
-            {part}
-          </strong>
+          <strong key={index}>{part}</strong>
         ) : (
           part
         )
@@ -94,7 +93,7 @@ export function renderSearchSuggestion(
   return (
     <>
       <HighlightedText text={item.title} query={query} />{' '}
-      <span className="count">{item.recordCount}명 기록</span>
+      <span className={styles.count}>{item.recordCount}명 기록</span>
     </>
   );
 }

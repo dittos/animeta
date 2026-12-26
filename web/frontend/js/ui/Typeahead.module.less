@@ -1,0 +1,51 @@
+@import "../../less/variables.less";
+
+.wrapper {
+    position: relative;
+    display: inline-block;
+}
+
+.input {
+    position: relative;
+    vertical-align: top;
+}
+
+.dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 100;
+    width: 100%;
+    max-height: 300px;
+    overflow-y: auto;
+    background-color: #fff;
+    box-shadow: rgba(0, 0, 0, 0.24) 0 0 8px 0;
+}
+
+.suggestions {
+    display: block;
+}
+
+.suggestion {
+    display: block;
+    padding: 5px !important;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+.activeSuggestion {
+    background-color: @color-bg-lightest;
+}
+
+.suggestionContent {
+    white-space: normal;
+}
+
+.count {
+    font-size: 11px;
+    color: @color-text-light;
+    white-space: nowrap;
+    display: inline-block;
+}

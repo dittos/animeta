@@ -184,7 +184,7 @@ export function GlobalHeader({
           </div>
           <div style={{ flex: 1 }} className="hide-mobile" />
           <div className={Styles.search}>
-            <SearchInput />
+            <SearchInput wrapperClassName={Styles.typeaheadWrapper} inputClassName={Styles.typeaheadInput} />
           </div>
           {username && (
             <Dropdown

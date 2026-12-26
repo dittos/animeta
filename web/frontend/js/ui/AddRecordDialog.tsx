@@ -105,6 +105,8 @@ class AddRecord<T> extends React.Component<AddRecordProps<T>, AddRecordState> {
               <label>작품명</label>
               <Typeahead
                 ref={el => this._titleEl = el}
+                wrapperClassName={Styles.typeaheadWrapper}
+                className={Styles.typeaheadInput}
                 defaultValue={this.props.initialTitle}
                 source={suggestSource}
                 renderSuggestion={renderSuggestion}

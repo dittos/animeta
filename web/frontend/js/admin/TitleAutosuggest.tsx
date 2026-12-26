@@ -2,7 +2,7 @@ import React, { forwardRef, useImperativeHandle, useRef } from 'react';
 import Typeahead, { TypeaheadHandle } from '../ui/Typeahead';
 import { cachingSource, renderSuggestion } from '../ui/TypeaheadSources';
 import { API } from './ApiClient';
-import './TitleAutosuggest.css';
+import Styles from './TitleAutosuggest.module.less';
 import { SearchResultItem } from '../../../shared/client';
 
 const source = cachingSource<SearchResultItem>(
@@ -39,6 +39,10 @@ const TitleAutosuggest = forwardRef<TitleAutosuggestHandle, TitleAutosuggestProp
       <Typeahead
         ref={typeahead}
         className="form-control"
+        wrapperClassName={Styles.wrapper}
+        dropdownClassName={Styles.dropdown}
+        suggestionClassName={Styles.suggestion}
+        activeSuggestionClassName={Styles.activeSuggestion}
         source={source}
         renderSuggestion={renderSuggestion}
         onSelect={onSelected}

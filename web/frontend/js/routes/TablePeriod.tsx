@@ -267,7 +267,7 @@ const Table: React.FC<RouteComponentProps<TableRouteData>> = ({
     <div className={Styles.container}>
       <Layout.CenteredFullWidth>
         <div className={Styles.search}>
-          <SearchInput />
+          <SearchInput wrapperClassName={Styles.typeaheadWrapper} inputClassName={Styles.typeaheadInput} />
         </div>
       </Layout.CenteredFullWidth>
 
