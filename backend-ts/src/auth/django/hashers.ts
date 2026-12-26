@@ -82,7 +82,7 @@ class PBKDF2PasswordHasher extends BasePasswordHasher {
   static ALGORITHM = 'pbkdf2_sha256'
   static pbkdf2 = promisify(pbkdf2)
 
-  constructor(private iterations: number = 100000) {
+  constructor(private iterations: number = 600000) {
     super()
   }
 
@@ -105,9 +105,11 @@ class PBKDF2PasswordHasher extends BasePasswordHasher {
   async verify(password: string, encoded: string): Promise<boolean> {
     const [algorithm, iterationsStr, saltStr, ] = encoded.split('$', 4)
     const iterations = Number(iterationsStr)
-    const salt = Buffer.from(saltStr)
     if (algorithm !== PBKDF2PasswordHasher.ALGORITHM)
       throw new Error('invalid algorithm')
+    if (!Number.isInteger(iterations) || iterations <= 0)
+      throw new Error('invalid iterations')
+    const salt = Buffer.from(saltStr)
     const encoded2 = await this.encode(password, salt, iterations)
     return timingSafeEqual(Buffer.from(encoded), Buffer.from(encoded2))
   }
@@ -115,7 +117,7 @@ class PBKDF2PasswordHasher extends BasePasswordHasher {
   mustUpdate(encoded: string): boolean {
     const parts = encoded.split('$', 4)
     const iterations = Number(parts[1])
-    return iterations !== this.iterations
+    return !Number.isInteger(iterations) || iterations < this.iterations
   }
 
   async hardenRuntime(password: string, encoded: string): Promise<void> {
@@ -123,7 +125,7 @@ class PBKDF2PasswordHasher extends BasePasswordHasher {
     const iterations = Number(parts[1])
     const salt = Buffer.from(parts[2])
     const extraIterations = this.iterations - iterations
-    if (extraIterations > 0)
+    if (Number.isFinite(extraIterations) && extraIterations > 0)
       await this.encode(password, salt, extraIterations)
   }
 }
