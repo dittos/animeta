@@ -1,13 +1,18 @@
+import { Static, Type } from "@sinclair/typebox";
 import { db } from "src/database";
 import { sql, pgFormat } from '@databases/pg'
 import { maxBy } from "lodash";
+import { Nullable } from "src/schemas/common";
 
-export default async function(params: {period: string}): Promise<{
-  personId: string;
-  name: string;
-  recommendedTransliteration: string | null;
-  count: number;
-}[]> {
+export const ParamsSchema = Type.Object({ period: Type.String() });
+export const ResultSchema = Type.Array(Type.Object({
+  personId: Type.String(),
+  name: Type.String(),
+  recommendedTransliteration: Nullable(Type.String()),
+  count: Type.Number(),
+}));
+
+export default async function(params: Static<typeof ParamsSchema>): Promise<Static<typeof ResultSchema>> {
   const tasks = sql`(${sql.join([
     "chief director",
     "series director",
@@ -66,7 +71,7 @@ async function getTransliterationMapping(): Promise<NonNullable<typeof translite
       where name != metadata->>'name_en'
       limit 20000 -- cap memory
     `.format(pgFormat)
-    const result: {name: string; name_en: string}[] = await db.query(query.text, query.values)
+    const result: {name: string, name_en: string}[] = await db.query(query.text, query.values)
     const mapping: Map<string, string[]> = new Map()
     for (const {name, name_en} of result) {
       const parts = name.split(' ')

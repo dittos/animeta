@@ -1,6 +1,6 @@
 import { Work } from "src/entities/work.entity";
 import { WorkCompany } from "src/entities/work_company.entity";
-import { WorkMetadata } from "src/entities/work_metadata";
+import { WorkMetadata } from "src/schemas/work_metadata";
 import { WorkPeriodIndex } from "src/entities/work_period_index.entity";
 import { Period } from "src/utils/period";
 import { ValidationError } from "src/services/exceptions";

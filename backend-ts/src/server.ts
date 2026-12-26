@@ -9,6 +9,11 @@ import { glob } from 'glob'
 import { GraphQLID } from './resolvers/scalars/id'
 import { ValidationError } from './services/exceptions'
 import { registerTestApi } from './test-api'
+import { TSchema } from '@sinclair/typebox'
+import { generateClientTypes } from './client_types'
+import { collectSchema } from './schema_collector'
+import { ValidationErrorDto } from './schemas/common'
+import { EndpointTree, collectClientRoutes, loadEndpointTree } from './endpoint_loader'
 
 // TODO: dotenv
 
@@ -72,64 +77,73 @@ server.register(mercurius, {
   },
 })
 
-const middlewareFilename = '_middleware.js'
-
-function loadSchema(endpointPath: string): FastifySchema | null {
-  try {
-    const content = fs.readFileSync(endpointPath.replace(/\.js$/, '.schema.json'), {encoding: 'utf-8'})
-    return JSON.parse(content)
-  } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === 'ENOENT') {
-      return null
-    }
-    throw e
+function createRouteSchema(paramsSchema: TSchema, resultSchema: TSchema, definitions: Map<string, any>): FastifySchema {
+  return {
+    body: collectSchema(paramsSchema, definitions),
+    response: {
+      200: collectSchema(resultSchema, definitions),
+      400: { $ref: 'ValidationErrorDto' },
+    },
   }
 }
 
-type Handler = (params: any, request?: FastifyRequest) => Promise<any> | any
-
-function registerEndpoints(parent: FastifyInstance, endpointsDir: string, prefix: string) {
+function registerEndpointTree(parent: FastifyInstance, tree: EndpointTree, prefix: string, definitions: Map<string, any>) {
   parent.register(async (child, opts) => {
-    const files = fs.readdirSync(endpointsDir, { withFileTypes: true })
-    for (const file of files) {
-      const fullpath = path.join(endpointsDir, file.name)
-      if (file.isDirectory()) {
-        registerEndpoints(child, fullpath, file.name)
-      } else if (file.name === middlewareFilename) {
-        const middleware = require(fullpath).default
-        child.addHook('preHandler', middleware)
-      } else if (path.extname(file.name) === '.js') {
-        const handler = require(fullpath).default as Handler | undefined
-        if (!handler) continue
-        let schema = loadSchema(fullpath)
-        child.route({
-          method: 'POST',
-          url: file.name === 'index.js' ? '/' : '/' + file.name.replace(/\.js$/, ''),
-          schema: schema ?? undefined,
-          handler: async (request, reply) => {
-            try {
-              return await handler(request.body, request)
-            } catch (e) {
-              if (e instanceof ValidationError) {
-                reply.status(400).send({
-                  message: e.message,
-                  extra: e.extra,
-                })
-                return
-              }
-              throw e
+    if (tree.middleware) {
+      child.addHook('preHandler', tree.middleware)
+    }
+    for (const endpoint of tree.endpoints) {
+      child.route({
+        method: 'POST',
+        url: endpoint.name === 'index.js' ? '/' : '/' + endpoint.name.replace(/\.js$/, ''),
+        schema: createRouteSchema(endpoint.paramsSchema, endpoint.resultSchema, definitions),
+        handler: async (request, reply) => {
+          try {
+            return await endpoint.handler(request.body, request)
+          } catch (e) {
+            if (e instanceof ValidationError) {
+              reply.status(400).send({
+                message: e.message,
+                extra: e.extra,
+              })
+              return
             }
+            throw e
           }
-        })
-      }
+        }
+      })
+    }
+    for (const dir of tree.directories) {
+      registerEndpointTree(child, dir.tree, dir.name, definitions)
     }
   }, {
     prefix
   })
 }
 
-server.addSchema(JSON.parse(fs.readFileSync(path.resolve(__dirname, './gen/schemas/common.json'), {encoding: 'utf8'})))
-registerEndpoints(server, path.join(__dirname, 'endpoints'), '/api')
+const definitions = new Map<string, any>()
+const endpointTree = loadEndpointTree(path.join(__dirname, 'endpoints'))
+function collectEndpointTreeSchemas(tree: EndpointTree) {
+  for (const endpoint of tree.endpoints) {
+    collectSchema(endpoint.paramsSchema, definitions)
+    collectSchema(endpoint.resultSchema, definitions)
+  }
+  for (const dir of tree.directories) {
+    collectEndpointTreeSchemas(dir.tree)
+  }
+}
+collectEndpointTreeSchemas(endpointTree)
+collectSchema(ValidationErrorDto, definitions)
+for (const definition of definitions.values()) {
+  server.addSchema(definition)
+}
+registerEndpointTree(server, endpointTree, '/api', definitions)
+if (process.env.NODE_ENV !== 'production') {
+  generateClientTypes(
+    collectClientRoutes(endpointTree),
+    path.resolve(__dirname, '../../web/shared/client.d.ts'),
+  )
+}
 
 if (process.env.ANIMETA_ENABLE_TEST_API === 'true') {
   registerTestApi(server)

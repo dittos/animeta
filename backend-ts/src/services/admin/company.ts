@@ -1,7 +1,7 @@
 import { Company } from "src/entities/company.entity";
 import { CompanyAnnIds } from "src/entities/company_ann_ids.entity";
 import { WorkCompany } from "src/entities/work_company.entity";
-import { LATEST_WORK_METADATA_VERSION } from "src/entities/work_metadata";
+import { LATEST_WORK_METADATA_VERSION } from "src/schemas/work_metadata";
 import { ValidationError } from "src/services/exceptions";
 import { db } from "src/database";
 import { applyWorkMetadata } from "../work";

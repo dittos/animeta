@@ -7,20 +7,21 @@
   "license": "UNLICENSED",
   "scripts": {
     "prebuild": "rimraf dist",
-    "build": "nest build",
+    "build": "tsc -p tsconfig.build.json && node scripts/fix-import-paths.js",
     "format": "prettier --write \"src/**/*.ts\"",
-    "start": "nest start",
-    "start:dev": "nest start --watch",
-    "start:debug": "nest start --debug --watch",
+    "start": "node dist/main.js",
+    "start:dev": "bash scripts/dev.sh",
+    "start:debug": "pnpm build && node --inspect-brk dist/main.js",
     "start:e2e": "pnpm build && pnpm start:e2e:built",
     "start:e2e:built": "node dist/e2e-server.js",
-    "start:prod": "node dist/main",
+    "start:prod": "node dist/main.js",
     "lint": "eslint \"{src,apps,libs}/**/*.ts\" --fix",
     "test": "jest",
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-    "graphql-codegen:watch": "graphql-codegen --watch"
+    "graphql-codegen:watch": "graphql-codegen --watch",
+    "gen-client-types": "node dist/generate-client-types.js"
   },
   "dependencies": {
     "@databases/pg": "^5.4.1",
@@ -59,13 +60,10 @@
     "typeorm": "^0.2.30"
   },
   "devDependencies": {
-    "@animeta/tooling": "workspace:*",
     "@databases/pg-test": "^3.1.1",
     "@graphql-codegen/cli": "^2.8.0",
     "@graphql-codegen/typescript": "^2.7.1",
     "@graphql-codegen/typescript-resolvers": "^2.7.1",
-    "@nestjs/cli": "^8.2.1",
-    "@nestjs/schematics": "^8.0.6",
     "@types/cache-manager": "^3.4.2",
     "@types/cookie-parser": "^1.4.2",
     "@types/express": "^4.17.8",

@@ -1,6 +1,6 @@
 import { WorkMetadata, WorkResolvers, WorkSchedule } from "src/graphql/generated"
 import { Work as WorkEntity } from "src/entities/work.entity"
-import { Schedule } from "src/entities/work_metadata_raw"
+import { Schedule } from "src/schemas/work_metadata"
 import { Temporal } from "@js-temporal/polyfill"
 import { getWorkEpisode, getWorkEpisodes, getWorkIndex, getWorkImageUrl } from "src/services/work"
 import { db } from "src/database"

@@ -1,6 +1,5 @@
-import { Static, TSchema, Type } from "@sinclair/typebox"
-
-const Nullable = <T extends TSchema>(T: T) => Type.Union([Type.Null(), T])
+import { Static, Type } from "@sinclair/typebox";
+import { Nullable } from "src/schemas/common";
 
 export const SourceType = Type.Union([
   Type.Literal('MANGA'),
@@ -10,22 +9,22 @@ export const SourceType = Type.Union([
   Type.Literal('FOUR_KOMA'),
   Type.Literal('VISUAL_NOVEL'),
   Type.Literal('NOVEL'),
-])
-export type SourceType = Static<typeof SourceType>
+], { $id: 'SourceType' });
+export type SourceType = Static<typeof SourceType>;
 
 export const DatePrecision = Type.Union([
-  Type.Literal('YEAR_MONTH'), Type.Literal('DATE'), Type.Literal('DATE_TIME')
-])
-export type DatePrecision = Static<typeof DatePrecision>
+  Type.Literal('YEAR_MONTH'), Type.Literal('DATE'), Type.Literal('DATE_TIME'),
+], { $id: 'DatePrecision' });
+export type DatePrecision = Static<typeof DatePrecision>;
 
 export const Schedule = Type.Object({
   date: Type.Optional(Nullable(Type.String())),
   datePrecision: Type.Optional(Nullable(DatePrecision)),
   broadcasts: Type.Optional(Nullable(Type.Array(Type.String()))),
-})
-export type Schedule = Static<typeof Schedule>
+}, { $id: 'Schedule' });
+export type Schedule = Static<typeof Schedule>;
 
-export const LATEST_WORK_METADATA_VERSION = 2
+export const LATEST_WORK_METADATA_VERSION = 2;
 
 export const WorkMetadata = Type.Object({
   version: Type.Number(),
@@ -39,5 +38,5 @@ export const WorkMetadata = Type.Object({
   annId: Type.Optional(Nullable(Type.String())),
   durationMinutes: Type.Optional(Nullable(Type.Number())),
   schedules: Type.Optional(Nullable(Type.Record(Type.String(), Schedule))),
-})
-export type WorkMetadata = Static<typeof WorkMetadata>
+}, { $id: 'WorkMetadata' });
+export type WorkMetadata = Static<typeof WorkMetadata>;

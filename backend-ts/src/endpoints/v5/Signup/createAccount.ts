@@ -1,17 +1,21 @@
+import { Static, Type } from "@sinclair/typebox";
 import { User } from "src/entities/user.entity";
 import { ApiException } from "src/exceptions";
-import { AuthResult } from "../LoginForm/authenticate";
+import { AuthResult } from "src/schemas/auth";
 import { QueryFailedError } from "typeorm";
 import { db } from "src/database";
 import { createSession, setPassword } from "src/services/auth";
 
-export default async function (params: {
-  username: string;
-  password1: string;
-  password2: string;
-}): Promise<{
-  authResult: AuthResult;
-}> {
+export const ParamsSchema = Type.Object({
+  username: Type.String(),
+  password1: Type.String(),
+  password2: Type.String(),
+});
+export const ResultSchema = Type.Object({
+  authResult: AuthResult,
+});
+
+export default async function (params: Static<typeof ParamsSchema>): Promise<Static<typeof ResultSchema>> {
   const existingUser = await db.findOne(User, { where: {username: params.username} })
   if (existingUser)
     throw usernameAlreadyExistError()

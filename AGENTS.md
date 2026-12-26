@@ -2,7 +2,7 @@
 
 ## Project Context
 
-Animeta is a web service for tracking anime viewing records. The repository is a pnpm workspace with a Node.js backend API, a React frontend, a frontend server, shared web code, and local tooling.
+Animeta is a web service for tracking anime viewing records. The repository is a pnpm workspace with a Node.js backend API, a React frontend, a frontend server, and shared web code.
 
 ## Repository Layout
 
@@ -11,7 +11,6 @@ Animeta is a web service for tracking anime viewing records. The repository is a
 - `web/frontend/`: React 17 frontend using Vite, React Router 5, TypeScript/JavaScript, LESS, MUI, React Bootstrap, and GraphQL operations.
 - `web/frontend-server/`: Express/serverless frontend server and SSR-related code.
 - `web/shared/`: Shared web GraphQL/types package.
-- `tooling/`: TypeScript helper tooling package.
 - `docs/`: Project documentation.
 - `patches/`: pnpm patched dependencies.
 
@@ -54,12 +53,6 @@ Frontend server:
 
 ```sh
 pnpm -C web/frontend-server build
-```
-
-Tooling:
-
-```sh
-pnpm -C tooling build
 ```
 
 The backend e2e server uses `@databases/pg-test` to launch a Dockerized PostgreSQL instance automatically; Docker must be available locally.

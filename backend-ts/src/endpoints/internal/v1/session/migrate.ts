@@ -1,13 +1,17 @@
+import { Static, Type } from "@sinclair/typebox";
 import { ApiException } from "src/exceptions";
 import { migrateLegacySession } from "src/services/auth";
 import { BadSessionKey, isLegacySessionFallbackEnabled } from "src/auth/session";
 
-export default async function (params: {
-  sessionKey?: string;
-}): Promise<{
-  sessionKey: string;
-  expiryMs: number;
-}> {
+export const ParamsSchema = Type.Object({
+  sessionKey: Type.Optional(Type.String()),
+});
+export const ResultSchema = Type.Object({
+  sessionKey: Type.String(),
+  expiryMs: Type.Number(),
+});
+
+export default async function (params: Static<typeof ParamsSchema>): Promise<Static<typeof ResultSchema>> {
   if (!isLegacySessionFallbackEnabled()) {
     throw new ApiException("Legacy sessions are disabled.", 410);
   }

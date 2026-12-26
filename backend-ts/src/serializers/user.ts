@@ -4,14 +4,8 @@ import { Record } from "src/entities/record.entity";
 import { TwitterSetting } from "src/entities/twitter_setting.entity";
 import { User } from "src/entities/user.entity";
 import { db } from "src/database";
-import { UserDto } from "src/schemas/user";
+import { UserDto, UserSerializerOptions } from "src/schemas/user";
 import { serializeCategory } from "./category";
-
-export type UserSerializerOptions = {
-  categories?: boolean;
-  stats?: boolean;
-  twitter?: boolean;
-};
 
 export async function serializeUser(user: User, viewer: User | null = null, options: UserSerializerOptions): Promise<UserDto> {
   const isViewer = viewer != null && user.id === viewer.id;

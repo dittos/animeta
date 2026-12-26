@@ -1,5 +1,5 @@
 import { Column, Entity, PrimaryGeneratedColumn } from "typeorm";
-import { WorkMetadata } from "./work_metadata";
+import { WorkMetadata } from "src/schemas/work_metadata";
 
 @Entity({
   name: 'work_work',

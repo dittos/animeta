@@ -1,7 +1,7 @@
 import { Work } from "src/entities/work.entity";
 import $, * as cheerio from 'cheerio';
 import got from 'got';
-import { LATEST_WORK_METADATA_VERSION, Schedule, WorkMetadata } from "src/entities/work_metadata";
+import { LATEST_WORK_METADATA_VERSION, Schedule, WorkMetadata } from "src/schemas/work_metadata";
 import { Temporal } from '@js-temporal/polyfill'
 import { WorkStaff } from "src/entities/work_staff.entity";
 import { WorkCast } from "src/entities/work_cast.entity";

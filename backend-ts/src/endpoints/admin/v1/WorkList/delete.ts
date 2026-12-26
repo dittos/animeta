@@ -1,3 +1,4 @@
+import { Static, Type } from "@sinclair/typebox";
 import { ApiException } from "src/exceptions";
 import { Record } from "src/entities/record.entity";
 import { TitleMapping } from "src/entities/title_mapping.entity";
@@ -10,7 +11,10 @@ import { WorkStaff } from "src/entities/work_staff.entity";
 import { WorkTitleIndex } from "src/entities/work_title_index.entity";
 import { db } from "src/database";
 
-export default async function(params: {workId: string}): Promise<boolean> {
+export const ParamsSchema = Type.Object({ workId: Type.String() });
+export const ResultSchema = Type.Boolean();
+
+export default async function(params: Static<typeof ParamsSchema>): Promise<Static<typeof ResultSchema>> {
   return await db.transaction(async () => {
     const work = await db.findOneOrFail(Work, params.workId)
     if (await db.findOne(Record, {where: {work_id: work.id}})) {

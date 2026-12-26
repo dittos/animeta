@@ -1,5 +1,4 @@
 packages:
-  - tooling
   - backend-ts
   - backend-e2e
   - web/shared

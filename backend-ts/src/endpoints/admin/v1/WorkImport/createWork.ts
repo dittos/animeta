@@ -1,5 +1,6 @@
+import { Static, Type } from "@sinclair/typebox";
 import { db } from "src/database";
-import { LATEST_WORK_METADATA_VERSION, WorkMetadata } from "src/entities/work_metadata_raw";
+import { LATEST_WORK_METADATA_VERSION, WorkMetadata } from "src/schemas/work_metadata";
 import { AdminWorkDto } from "src/schemas/admin";
 import { serializeAdminWork } from "src/serializers/adminWork";
 import { getAnnMetadata, GetAnnMetadataResult, importAnnMetadata } from "src/services/admin/ann";
@@ -7,10 +8,13 @@ import { crawlImage } from "src/services/admin/image";
 import { ValidationError } from "src/services/exceptions";
 import { applyWorkMetadata, getOrCreateWorkEx, getWork } from "src/services/work";
 
-export default async function(params: {
-  title: string,
+export const ParamsSchema = Type.Object({
+  title: Type.String(),
   metadata: WorkMetadata,
-}): Promise<AdminWorkDto> {
+});
+export const ResultSchema = AdminWorkDto;
+
+export default async function(params: Static<typeof ParamsSchema>): Promise<Static<typeof ResultSchema>> {
   const annId = params.metadata.annId
   let annMetadata: GetAnnMetadataResult | undefined
   if (annId) {

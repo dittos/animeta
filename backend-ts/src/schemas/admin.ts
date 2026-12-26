@@ -1,57 +1,64 @@
-import { WorkMetadata } from "src/entities/work_metadata_raw";
+import { Static, Type } from "@sinclair/typebox";
+import { WorkMetadata } from "./work_metadata";
+import { Nullable } from "./common";
 
-export type CompanyDto = {
-  id: string;
-  name: string;
-  works?: {
-    id: string,
-    title: string,
-  }[];
-  metadata: any;
-}
+export const CompanyDto = Type.Object({
+  id: Type.String(),
+  name: Type.String(),
+  works: Type.Optional(Type.Array(Type.Object({
+    id: Type.String(),
+    title: Type.String(),
+  }))),
+  metadata: Type.Any(),
+}, { $id: "CompanyDto" });
+export type CompanyDto = Static<typeof CompanyDto>;
 
-type PersonWorkDto = {
-  workId: string,
-  workTitle: string,
-  roleOrTask: string,
-}
+export const PersonWorkDto = Type.Object({
+  workId: Type.String(),
+  workTitle: Type.String(),
+  roleOrTask: Type.String(),
+}, { $id: "PersonWorkDto" });
+export type PersonWorkDto = Static<typeof PersonWorkDto>;
 
-export type PersonDto = {
-  id: string,
-  name: string,
-  metadata: any,
-  staffs?: PersonWorkDto[],
-  casts?: PersonWorkDto[],
-}
+export const PersonDto = Type.Object({
+  id: Type.String(),
+  name: Type.String(),
+  metadata: Type.Any(),
+  staffs: Type.Optional(Type.Array(PersonWorkDto)),
+  casts: Type.Optional(Type.Array(PersonWorkDto)),
+}, { $id: "PersonDto" });
+export type PersonDto = Static<typeof PersonDto>;
 
-export type TitleMappingDto = {
-  id: string,
-  title: string,
-  record_count: number,
-}
+export const TitleMappingDto = Type.Object({
+  id: Type.String(),
+  title: Type.String(),
+  record_count: Type.Number(),
+}, { $id: "TitleMappingDto" });
+export type TitleMappingDto = Static<typeof TitleMappingDto>;
 
-export type AdminWorkDto = {
-  id: string,
-  title: string,
-  image_filename: string | null,
-  image_path: string | null,
-  image_center_y: number,
-  raw_metadata: string,
-  metadata: WorkMetadata | null,
-  title_mappings: TitleMappingDto[],
-  index: {
-    record_count: number,
-  } | null,
-  staffs: {
-    task: string,
-    name: string,
-    personId: string,
-    metadata: any | null,
-  }[],
-  casts: {
-    role: string,
-    name: string,
-    personId: string,
-    metadata: any | null,
-  }[],
-}
+export const AdminWorkDto = Type.Object({
+  id: Type.String(),
+  title: Type.String(),
+  image_filename: Nullable(Type.String()),
+  image_path: Nullable(Type.String()),
+  image_center_y: Type.Number(),
+  raw_metadata: Type.String(),
+  metadata: Nullable(WorkMetadata),
+  title_mappings: Type.Array(TitleMappingDto),
+  index: Nullable(Type.Object({
+    record_count: Type.Number(),
+  })),
+  staffs: Type.Array(Type.Object({
+    task: Type.String(),
+    name: Type.String(),
+    personId: Type.String(),
+    metadata: Type.Any(),
+  })),
+  casts: Type.Array(Type.Object({
+    role: Type.String(),
+    name: Type.String(),
+    personId: Type.String(),
+    metadata: Type.Any(),
+  })),
+}, { $id: "AdminWorkDto" });
+export type AdminWorkDto = Static<typeof AdminWorkDto>;

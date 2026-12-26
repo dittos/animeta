@@ -1,3 +1,4 @@
+import { Static, Type } from "@sinclair/typebox";
 import { ApiException } from "src/exceptions";
 import { serializeUser } from "src/serializers/user";
 import { UserDto } from "src/schemas/user";
@@ -8,19 +9,22 @@ import { StatusType as StatusTypeEnum } from "src/entities/status_type";
 import { History } from "src/entities/history.entity";
 import { getRecord } from "src/services/record";
 
-export default async function (params: {
-  username: string;
-}): Promise<{
+export const ParamsSchema = Type.Object({
+  username: Type.String(),
+});
+export const ResultSchema = Type.Object({
   user: UserDto,
-  entries: {
-    id: string,
-    title: string,
+  entries: Type.Array(Type.Object({
+    id: Type.String(),
+    title: Type.String(),
     statusType: StatusType,
-    status: string,
-    comment: string,
-    updatedAt: number, // TODO: Date
-  }[]
-}> {
+    status: Type.String(),
+    comment: Type.String(),
+    updatedAt: Type.Number(),
+  })),
+});
+
+export default async function (params: Static<typeof ParamsSchema>): Promise<Static<typeof ResultSchema>> {
   const user = await getUserByName(params.username)
   if (!user) throw ApiException.notFound()
   const posts = await getUserPosts(user, { count: 32 })
