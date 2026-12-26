@@ -1,6 +1,17 @@
 import { TestFactoryUtils } from './factory';
-import { TestUser } from './contract';
-import { TestClient } from './testClient';
+import { Period, TestUser } from './contract';
+import { gql, TestClient } from './testClient';
+
+export async function getCurrentPeriod(client = new TestClient()): Promise<Period> {
+  const { data } = await client.query<{ currentTablePeriod: { period: string } }>(gql`
+    query CurrentTablePeriod {
+      currentTablePeriod {
+        period
+      }
+    }
+  `);
+  return Period.parseOrThrow(data.currentTablePeriod.period);
+}
 
 export class TestUtils {
   public readonly factory = new TestFactoryUtils();

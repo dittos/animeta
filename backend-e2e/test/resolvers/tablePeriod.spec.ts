@@ -1,5 +1,5 @@
 import { RecordDtoFragment, RecordDtoFragmentDoc, WorkDtoFragment, WorkDtoFragmentDoc } from '../fragments.generated'
-import { getTestUtils, gql, Period, Periods, TestUtils } from '../utils'
+import { getCurrentPeriod, getTestUtils, gql, Period, TestUtils } from '../utils'
 
 let utils: TestUtils
 beforeAll(async () => utils = await getTestUtils())
@@ -81,7 +81,7 @@ test('get with record', async () => {
 })
 
 test('get with recommendation', async () => {
-  const period = Periods.current
+  const period = await getCurrentPeriod()
   const work = await utils.factory.newWork({ periods: [period] })
   const user = await utils.factory.newUser()
   await utils.factory.newRecord({ user, work })

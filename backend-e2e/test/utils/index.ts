@@ -1,6 +1,6 @@
 import { TestUtils } from './utils';
 
-export { TestUtils } from './utils';
+export { getCurrentPeriod, TestUtils } from './utils';
 export { gql } from './testClient';
 export * from './contract';
 

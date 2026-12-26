@@ -56,12 +56,13 @@ export class Period {
   toString() {
     return `${this.year}Q${this.quarter}`;
   }
-}
 
-export const Periods = {
-  // TODO: sync with impl code
-  current: new Period(2027, 1),
-};
+  static parseOrThrow(s: string): Period {
+    const match = /^(\d{4})Q([1-4])$/.exec(s);
+    if (!match) throw new Error(`Invalid period: ${s}`);
+    return new Period(Number(match[1]), Number(match[2]));
+  }
+}
 
 export function recordNodeId(databaseId: string | number): string {
   return Buffer.from(`Record:${databaseId}`).toString('base64');
