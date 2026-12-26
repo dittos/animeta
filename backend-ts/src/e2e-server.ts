@@ -6,6 +6,7 @@ dotenv.config({ path: '.env.e2e' });
 
 process.env.ANIMETA_ENABLE_TEST_API = process.env.ANIMETA_ENABLE_TEST_API ?? 'true';
 process.env.ANIMETA_TEST_TOKEN = process.env.ANIMETA_TEST_TOKEN ?? 'test-token';
+process.env.ANIMETA_E2E = process.env.ANIMETA_E2E ?? 'true';
 
 async function main() {
   const testDatabase = await getTestDatabase();

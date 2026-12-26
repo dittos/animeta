@@ -78,11 +78,15 @@ abstract class BasePasswordHasher implements PasswordHasher {
   }
 }
 
-class PBKDF2PasswordHasher extends BasePasswordHasher {
+const PBKDF2_ITERATIONS = 600000
+const E2E_PBKDF2_ITERATIONS = 1000
+
+export class PBKDF2PasswordHasher extends BasePasswordHasher {
   static ALGORITHM = 'pbkdf2_sha256'
   static pbkdf2 = promisify(pbkdf2)
 
-  constructor(private iterations: number = 600000) {
+  // The e2e server uses low iterations to keep hashing cost negligible on every login
+  constructor(private iterations: number = process.env.ANIMETA_E2E === 'true' ? E2E_PBKDF2_ITERATIONS : PBKDF2_ITERATIONS) {
     super()
   }
 
