@@ -29,12 +29,7 @@ async function main() {
     const baseUrl = `http://localhost:${port}`;
     process.env.ANIMETA_BASE_URL = process.env.ANIMETA_BASE_URL ?? baseUrl;
 
-    await new Promise<void>((resolve, reject) => {
-      server.listen(port, host, err => {
-        if (err) reject(err);
-        else resolve();
-      });
-    });
+    await server.listen({ port, host })
 
     console.log(`E2E backend listening at ${baseUrl}`);
     console.log(`ANIMETA_BASE_URL=${baseUrl}`);

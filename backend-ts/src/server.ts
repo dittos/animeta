@@ -18,14 +18,31 @@ import { EndpointTree, collectClientRoutes, loadEndpointTree } from './endpoint_
 // TODO: dotenv
 
 export const server = fastify({
-  logger: {
-    prettyPrint: process.env.NODE_ENV !== 'production',
-  },
+  logger: process.env.NODE_ENV === 'production'
+    ? true
+    : {
+        transport: {
+          target: 'pino-pretty',
+        },
+      },
   serializerOpts: {
     ajv: {
       coerceTypes: true,
     },
   },
+})
+
+// Fastify 5 rejects requests with `Content-Type: application/json` and an empty
+// body by default. Keep accepting them for clients that send empty JSON bodies
+// on body-less requests such as DELETE.
+server.removeContentTypeParser('application/json')
+const defaultJsonParser = server.getDefaultJsonParser('error', 'error')
+server.addContentTypeParser('application/json', { parseAs: 'string' }, (request, body, done) => {
+  if (body === '') {
+    done(null, undefined)
+    return
+  }
+  defaultJsonParser(request, body as string, done)
 })
 
 async function buildContext(req: FastifyRequest, _reply: FastifyReply) {
@@ -60,7 +77,7 @@ server.register(mercurius, {
           scope.setUser({
             ip_address: request.ip,
           });
-          scope.setLevel(Sentry.Severity.Error);
+          scope.setLevel('error');
           scope.setTag('path', request.url);
           scope.setExtra('headers', request.headers);
           if (
@@ -102,11 +119,10 @@ function registerEndpointTree(parent: FastifyInstance, tree: EndpointTree, prefi
             return await endpoint.handler(request.body, request)
           } catch (e) {
             if (e instanceof ValidationError) {
-              reply.status(400).send({
+              return reply.status(400).send({
                 message: e.message,
                 extra: e.extra,
               })
-              return
             }
             throw e
           }

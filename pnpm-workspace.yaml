@@ -59,8 +59,6 @@ allowBuilds:
   msw: true
 
 patchedDependencies:
-  mercurius-codegen@3.3.1: patches/mercurius-codegen@3.3.1.patch
-  mercurius@9.8.0: patches/mercurius@9.8.0.patch
   typeorm@0.2.45: patches/typeorm@0.2.45.patch
 
 packageExtensions:

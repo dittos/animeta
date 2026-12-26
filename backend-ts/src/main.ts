@@ -12,13 +12,8 @@ async function main() {
     dsn: process.env.SENTRY_DSN,
   })
   
-  server.listen(8082, '0.0.0.0', (err, address) => {
-    if (err) {
-      console.error(err)
-      process.exit(1)
-    }
-    console.log(`Server listening at ${address}`)
-  })
+  const address = await server.listen({ port: 8082, host: '0.0.0.0' })
+  console.log(`Server listening at ${address}`)
 }
 
 main().catch(e => {

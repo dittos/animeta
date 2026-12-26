@@ -11,7 +11,7 @@ generates:
       federation: true
       contextType: mercurius#MercuriusContext
       useTypeImports: true
-      customResolverFn: '(parent: TParent, args: TArgs, context: TContext, info: GraphQLResolveInfo) => Promise<import("mercurius-codegen").DeepPartial<TResult>> | import("mercurius-codegen").DeepPartial<TResult>'
+      customResolverFn: '(parent: TParent, args: TArgs, context: TContext, info: GraphQLResolveInfo) => Promise<import("src/types/deep-partial").DeepPartial<TResult>> | import("src/types/deep-partial").DeepPartial<TResult>'
       internalResolversPrefix: ''
       # custom
       mapperTypeSuffix: Model
