@@ -4,8 +4,41 @@ import express from 'express';
 
 export const HttpNotFound = {};
 
+export interface MigratedSession {
+  sessionKey: string;
+  expiryMs: number;
+}
+
 export default class {
-  constructor(private v5BaseUrl: string, private graphqlUrl: string) {
+  constructor(
+    private v5BaseUrl: string,
+    private graphqlUrl: string,
+    private internalApiKey?: string,
+  ) {
+  }
+
+  async migrateSession(sessionKey: string): Promise<MigratedSession> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 2000);
+    try {
+      const response = await fetch(this.v5BaseUrl + '/api/internal/v1/session/migrate', {
+        method: 'POST',
+        body: JSON.stringify({ sessionKey }),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          ...(this.internalApiKey ? { 'x-animeta-api-key': this.internalApiKey } : {}),
+        },
+        signal: controller.signal,
+      });
+      const responseBody = await response.json();
+      if (response.ok) {
+        return responseBody;
+      }
+      throw new ApiError(response.status, responseBody);
+    } finally {
+      clearTimeout(timeout);
+    }
   }
 
   async callV5(req: express.Request, path: string, params?: any) {

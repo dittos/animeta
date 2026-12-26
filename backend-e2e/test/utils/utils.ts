@@ -15,6 +15,10 @@ export class TestUtils {
     });
   }
 
+  getHttpClientWithHeaders(headers: Record<string, string>) {
+    return new TestClient(headers);
+  }
+
   getHttpClientForUser(user: TestUser) {
     return this.getHttpClientWithSessionKey(user.sessionKey);
   }

@@ -222,6 +222,12 @@ export interface Client<TOptions = any> {
   otherWorkId: string;
   forceMerge: boolean;
 }, options?: TOptions): Promise<AdminWorkDto>
+  call(path: "/api/internal/v1/session/migrate", params: {
+  sessionKey?: string;
+}, options?: TOptions): Promise<{
+  sessionKey: string;
+  expiryMs: number;
+}>
   call(path: "/api/v5/getCurrentUser", params: {
   options?: UserSerializerOptions,
 }, options?: TOptions): Promise<UserDto>

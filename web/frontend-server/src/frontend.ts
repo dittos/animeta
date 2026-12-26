@@ -10,6 +10,7 @@ import renderFeed from './renderFeed';
 import { ServerRequest } from 'nuri/server';
 import { AppProvider } from './AppProvider';
 import { Loader } from '@animeta/web-shared/loader';
+import { createSessionMigrationMiddleware } from './sessionMigration';
 import * as ejs from 'ejs';
 
 const DEBUG = process.env.NODE_ENV !== 'production';
@@ -21,7 +22,8 @@ export function createServer({ config, server = express(), appProvider, staticDi
   appProvider: AppProvider;
   staticDir?: string;
 }) {
-  const backend = new Backend(config.backend.v5BaseUrl, config.backend.graphqlUrl);
+  const internalApiKey = config.backend.internalApiKey;
+  const backend = new Backend(config.backend.v5BaseUrl, config.backend.graphqlUrl, internalApiKey);
 
   function loaderFactory(serverRequest: express.Request): Loader {
     return {
@@ -69,6 +71,15 @@ export function createServer({ config, server = express(), appProvider, staticDi
       res.status(503).send(maintenanceMessage);
     });
     return server;
+  }
+
+  if (internalApiKey) {
+    server.use(createSessionMigrationMiddleware({
+      migrateSession: sessionKey => backend.migrateSession(sessionKey),
+      sessionCookieDomain: config.sessionCookieDomain,
+    }));
+  } else {
+    console.warn('internalApiKey is not configured; session cookie migration is disabled');
   }
 
   const graphqlProxy = httpProxy.createProxyServer({

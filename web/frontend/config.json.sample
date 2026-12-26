@@ -6,7 +6,8 @@
         "adminNewBaseUrl": "http://localhost:8081/api/admin/v0",
         "adminNewBaseUrl2": "http://localhost:8082/api/admin/v1",
         "graphqlUrl": "http://localhost:8082/graphql",
-        "remote": false
+        "remote": false,
+        "internalApiKey": ""
     },
     "sentryDsn": "",
     "sentryDsnNew": "",
