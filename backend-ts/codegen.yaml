@@ -17,7 +17,7 @@ generates:
       mapperTypeSuffix: Model
       mappers:
         Post: src/db/schema#HistoryRow
-        User: src/entities/user.entity#User
+        User: src/db/schema#UserRow
         Record: src/db/schema#RecordRow
         Work: src/db/schema#WorkRow
         Episode: src/entities/episode.entity#Episode

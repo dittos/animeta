@@ -1,10 +1,10 @@
 import { Static, Type } from "@sinclair/typebox";
-import { User } from "src/entities/user.entity";
 import { ApiException } from "src/exceptions";
 import { AuthResult } from "src/schemas/auth";
-import { QueryFailedError } from "typeorm";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { users } from "src/db/schema";
 import { createSession, setPassword } from "src/services/auth";
+import { getUserByName } from "src/services/user";
 
 export const ParamsSchema = Type.Object({
   username: Type.String(),
@@ -16,7 +16,7 @@ export const ResultSchema = Type.Object({
 });
 
 export default async function (params: Static<typeof ParamsSchema>): Promise<Static<typeof ResultSchema>> {
-  const existingUser = await db.findOne(User, { where: {username: params.username} })
+  const existingUser = await getUserByName(params.username)
   if (existingUser)
     throw usernameAlreadyExistError()
   if (
@@ -29,34 +29,44 @@ export default async function (params: Static<typeof ParamsSchema>): Promise<Sta
   ) {
     throw new ApiException("회원가입 실패", 400)
   }
-  const user = new User()
-  user.username = params.username
-  user.first_name = ''
-  user.last_name = ''
-  user.email = ''
-  user.is_staff = false
-  user.is_active = true
-  user.is_superuser = false
-  user.last_login = new Date()
-  user.date_joined = new Date()
+  const user = {
+    username: params.username,
+    first_name: '',
+    last_name: '',
+    email: '',
+    password: '',
+    is_staff: false,
+    is_active: true,
+    is_superuser: false,
+    last_login: new Date(),
+    date_joined: new Date(),
+  }
   await setPassword(user, params.password1)
+  let created
   try {
-    await db.save(user)
+    ;[created] = await rdb.insert(users).values(user).returning()
   } catch (e) {
     // https://www.postgresql.org/docs/10/errcodes-appendix.html
-    if (e instanceof QueryFailedError && e.driverError?.code === '23505') {
+    if (getPgErrorCode(e) === '23505') {
       throw usernameAlreadyExistError()
     } else {
       throw e
     }
   }
-  const session = createSession(user, false)
+  const session = createSession(created, false)
   return {
     authResult: {
       sessionKey: session.sessionKey,
       expiryMs: session.expiry?.total({unit: 'millisecond'}) ?? null,
     }
   }
+}
+
+function getPgErrorCode(e: unknown): string | undefined {
+  if (!e || typeof e !== 'object') return undefined
+  const err = e as { code?: string; cause?: unknown }
+  if (err.code) return err.code
+  return getPgErrorCode(err.cause)
 }
 
 function usernameAlreadyExistError() {

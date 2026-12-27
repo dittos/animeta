@@ -1,7 +1,7 @@
 import { FastifyRequest } from "fastify";
 import { ApiException } from "src/exceptions";
-import { User } from "src/entities/user.entity";
-import { db } from "src/database";
+import type { UserRow } from "src/db/schema";
+import { getUser } from "src/services/user";
 import { timingSafeEqual } from "crypto";
 import {
   SESSION_COOKIE_MAX_AGE_MS,
@@ -43,7 +43,7 @@ export function verifySessionHeader(req: FastifyRequest): VerifiedSession | null
   }
 }
 
-export async function getCurrentUser(req: FastifyRequest): Promise<User | null> {
+export async function getCurrentUser(req: FastifyRequest): Promise<UserRow | null> {
   const verified = verifySessionHeader(req)
   if (!verified) {
     return null
@@ -53,12 +53,12 @@ export async function getCurrentUser(req: FastifyRequest): Promise<User | null> 
   const userId: string | undefined | null = verified.payload?.['_auth_user_id']
   if (userId) {
     // TODO: do not always load user
-    return await db.findOne(User, userId) ?? null
+    return await getUser(Number(userId)) ?? null
   }
   return null
 }
 
-export async function requireUser(req: FastifyRequest): Promise<User> {
+export async function requireUser(req: FastifyRequest): Promise<UserRow> {
   const currentUser = await getCurrentUser(req)
   if (!currentUser) {
     throw new ApiException("Login required.", 401)

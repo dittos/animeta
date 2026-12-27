@@ -1,9 +1,10 @@
-import { User } from "src/entities/user.entity";
-import { Work } from "src/entities/work.entity";
 import { Period } from "src/utils/period";
-import { db } from "src/database";
 import { getRecordByUserAndWork } from "./record";
 import { Periods } from "./table";
+import { rdb } from "src/db/tx";
+import { and, desc, eq, getTableColumns, like } from "drizzle-orm";
+import { workIndex, workPeriodIndex, works } from "src/db/schema";
+import type { UserRow, WorkRow } from "src/db/schema";
 
 type CuratedListSource = {
   type: 'popular';
@@ -38,7 +39,7 @@ export function getCuratedList(id: string): CuratedListMetadata | null {
   return getAllCuratedLists().find(it => it.id === id) ?? null
 }
 
-export async function getCuratedListWorks(metadata: CuratedListMetadata, currentUser: User | null): Promise<{ notAddedWorks: Work[]; totalCount: number; }> {
+export async function getCuratedListWorks(metadata: CuratedListMetadata, currentUser: Pick<UserRow, 'id'> | null): Promise<{ notAddedWorks: WorkRow[]; totalCount: number; }> {
   const allWorks = await getAllWorks(metadata);
   const records = currentUser ? await Promise.all(allWorks.map(work => getRecordByUserAndWork(currentUser, work))) : [];
   const notAddedWorks = allWorks.filter((work, index) => !records[index]);
@@ -48,32 +49,32 @@ export async function getCuratedListWorks(metadata: CuratedListMetadata, current
   };
 }
 
-async function getAllWorks(metadata: CuratedListMetadata): Promise<Work[]> {
+async function getAllWorks(metadata: CuratedListMetadata): Promise<WorkRow[]> {
+  const workColumns = getTableColumns(works)
   switch (metadata.source.type) {
     case 'popular':
-      return db.createQueryBuilder(Work, 'work')
-        .innerJoin('search_workindex', 'wi', 'wi.work_id = work.id')
-        .where('wi.verified = true')
-        .orderBy('wi.record_count', 'DESC')
+      return rdb.select({ ...workColumns, record_count: workIndex.record_count }).from(works)
+        .innerJoin(workIndex, eq(workIndex.work_id, works.id))
+        .where(eq(workIndex.verified, true))
+        .orderBy(desc(workIndex.record_count))
         .limit(100)
-        .getMany()
     case 'period':
-      return db.createQueryBuilder(Work, 'work')
-        .innerJoinAndSelect('search_workindex', 'wi', 'wi.work_id = work.id')
-        .innerJoin('search_workperiodindex', 'wpi', 'wpi.work_id = work.id')
-        .where('wpi.period = :period', { period: metadata.source.period.toString() })
-        .andWhere('wi.verified = true')
-        .orderBy('wi.record_count', 'DESC')
-        .distinct()
-        .getMany()
+      return rdb.selectDistinct({ ...workColumns, record_count: workIndex.record_count }).from(works)
+        .innerJoin(workIndex, eq(workIndex.work_id, works.id))
+        .innerJoin(workPeriodIndex, eq(workPeriodIndex.work_id, works.id))
+        .where(and(
+          eq(workPeriodIndex.period, metadata.source.period.toString()),
+          eq(workIndex.verified, true),
+        ))
+        .orderBy(desc(workIndex.record_count))
     case 'year':
-      return db.createQueryBuilder(Work, 'work')
-        .innerJoinAndSelect('search_workindex', 'wi', 'wi.work_id = work.id')
-        .innerJoin('search_workperiodindex', 'wpi', 'wpi.work_id = work.id')
-        .where('wpi.period like :periodPattern', { periodPattern: metadata.source.year + '%' })
-        .andWhere('wi.verified = true')
-        .orderBy('wi.record_count', 'DESC')
-        .distinct()
-        .getMany()
+      return rdb.selectDistinct({ ...workColumns, record_count: workIndex.record_count }).from(works)
+        .innerJoin(workIndex, eq(workIndex.work_id, works.id))
+        .innerJoin(workPeriodIndex, eq(workPeriodIndex.work_id, works.id))
+        .where(and(
+          like(workPeriodIndex.period, metadata.source.year + '%'),
+          eq(workIndex.verified, true),
+        ))
+        .orderBy(desc(workIndex.record_count))
   }
 }

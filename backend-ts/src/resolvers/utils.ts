@@ -1,6 +1,6 @@
 import { GraphQLResolveInfo } from "graphql"
 import mercurius, { MercuriusContext } from "mercurius"
-import { User } from "src/entities/user.entity"
+import type { UserRow } from "src/db/schema"
 
 export function isIdOnly(info: GraphQLResolveInfo): boolean {
   for (const fieldNode of info.fieldNodes) {
@@ -16,7 +16,7 @@ export function isIdOnly(info: GraphQLResolveInfo): boolean {
   return true
 }
 
-export function requireUser(ctx: MercuriusContext): User {
+export function requireUser(ctx: MercuriusContext): UserRow {
   if (!ctx.currentUser) {
     throw new mercurius.ErrorWithProps('Login required.')
   }

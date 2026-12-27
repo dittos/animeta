@@ -1,6 +1,7 @@
 import {
   bigint,
   boolean,
+  customType,
   doublePrecision,
   index,
   integer,
@@ -16,6 +17,22 @@ import {
 } from "drizzle-orm/pg-core";
 import type { WorkMetadata } from "../schemas/work_metadata";
 
+// Matches node-postgres/TypeORM behavior for timestamp without time zone:
+// interpret and serialize wall-clock components in the process local timezone.
+const localTimestamp = customType<{ data: Date; driverData: string }>({
+  dataType() {
+    return "timestamp";
+  },
+  fromDriver(value: string) {
+    return new Date(value.replace(" ", "T"));
+  },
+  toDriver(value: Date) {
+    const pad = (n: number, len = 2) => n.toString().padStart(len, "0");
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())} `
+      + `${pad(value.getHours())}:${pad(value.getMinutes())}:${pad(value.getSeconds())}.${pad(value.getMilliseconds(), 3)}`;
+  },
+});
+
 export const users = pgTable(
   "auth_user",
   {
@@ -28,8 +45,8 @@ export const users = pgTable(
     is_staff: boolean("is_staff").notNull(),
     is_active: boolean("is_active").notNull(),
     is_superuser: boolean("is_superuser").notNull(),
-    last_login: timestamp("last_login", { withTimezone: false }),
-    date_joined: timestamp("date_joined", { withTimezone: false }).notNull(),
+    last_login: localTimestamp("last_login"),
+    date_joined: localTimestamp("date_joined").notNull(),
   },
   table => [uniqueIndex("username").on(table.username)],
 );

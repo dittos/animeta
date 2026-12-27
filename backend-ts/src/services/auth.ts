@@ -8,14 +8,17 @@ import {
   serializeV2SessionKey,
   verifyLegacySessionKey,
 } from "src/auth/session";
-import { User } from "src/entities/user.entity";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { eq } from "drizzle-orm";
+import { users } from "src/db/schema";
+import type { UserRow } from "src/db/schema";
+import { getUserByName } from "./user";
 
 const PERSISTENT_SESSION_EXPIRY = Temporal.Duration.from({ days: 30 })
 
 const secretKey = getSessionSecretKey()
 
-export async function checkPassword(user: User, password: string): Promise<boolean> {
+export async function checkPassword(user: Pick<UserRow, 'id' | 'password'>, password: string): Promise<boolean> {
   switch (await _checkPassword(password, user.password)) {
     case CheckPasswordResult.INCORRECT:
       return false
@@ -27,24 +30,24 @@ export async function checkPassword(user: User, password: string): Promise<boole
   }
 }
 
-export async function setPassword(user: User, newPassword: string) {
+export async function setPassword(user: { password: string }, newPassword: string) {
   user.password = await makePassword(newPassword, null)
 }
 
-export async function changePassword(user: User, newPassword: string) {
+export async function changePassword(user: Pick<UserRow, 'id' | 'password'>, newPassword: string) {
   await setPassword(user, newPassword)
-  await db.save(user)
+  await rdb.update(users).set({ password: user.password }).where(eq(users.id, user.id))
 }
 
-export async function authenticate(username: string, password: string): Promise<User | null> {
-  const user = await db.findOne(User, { username })
+export async function authenticate(username: string, password: string): Promise<UserRow | null> {
+  const user = await getUserByName(username)
   if (user && await checkPassword(user, password)) {
     return user
   }
   return null
 }
 
-export function createSession(user: User, persistent: boolean): {
+export function createSession(user: Pick<UserRow, 'id'>, persistent: boolean): {
   sessionKey: string;
   expiry: Temporal.Duration | null;
 } {

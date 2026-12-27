@@ -1,5 +1,6 @@
-import { WorkIndex } from "src/entities/work_index.entity";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { and, desc, eq, gte, like, or } from "drizzle-orm";
+import { workIndex, workTitleIndex } from "src/db/schema";
 
 export type SearchResultItem = {
   id: number;
@@ -16,16 +17,20 @@ export async function suggestWorks(query: string, limit: number): Promise<Search
 }
 
 async function doSearch(pattern: string, limit: number, minRecordCount: number = 2): Promise<SearchResultItem[]> {
-  const result = await db.createQueryBuilder(WorkIndex, 'wi')
-    .innerJoin('search_worktitleindex', 'wti', 'wti.work_id = wi.work_id')
-    .where('wti.key LIKE :pattern', { pattern })
-    .andWhere('(wi.verified = true OR wi.record_count >= :minRecordCount)', { minRecordCount })
-    .andWhere('wi.blacklisted = false')
-    .orderBy('wi.verified', 'DESC')
-    .addOrderBy('wi.record_count', 'DESC')
+  const result = await rdb.selectDistinct({
+    work_id: workIndex.work_id,
+    title: workIndex.title,
+    record_count: workIndex.record_count,
+    verified: workIndex.verified,
+  }).from(workIndex)
+    .innerJoin(workTitleIndex, eq(workTitleIndex.work_id, workIndex.work_id))
+    .where(and(
+      like(workTitleIndex.key, pattern),
+      or(eq(workIndex.verified, true), gte(workIndex.record_count, minRecordCount)),
+      eq(workIndex.blacklisted, false),
+    ))
+    .orderBy(desc(workIndex.verified), desc(workIndex.record_count))
     .limit(limit)
-    .distinct()
-    .getMany()
   return result.map(it => ({
     id: it.work_id,
     title: it.title,

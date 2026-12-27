@@ -1,17 +1,27 @@
 import * as DataLoader from "dataloader";
-import { User } from "src/entities/user.entity";
 import { objResults } from "src/utils/dataloader";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { eq, inArray } from "drizzle-orm";
+import { users } from "src/db/schema";
+import type { UserRow } from "src/db/schema";
 
-const dataLoader = new DataLoader<number, User>(
-  objResults(ids => db.findByIds(User, Array.from(ids)), k => `${k}`, v => `${v.id}`),
+async function findUsers(ids: readonly number[]): Promise<(UserRow | null)[]> {
+  if (ids.length === 0) return []
+  return await rdb.select().from(users).where(inArray(users.id, Array.from(ids)))
+}
+
+const dataLoader = new DataLoader<number, UserRow>(
+  objResults(findUsers, k => `${k}`, v => `${v.id}`),
   { cache: false }
 )
 
-export function getUser(id: number): Promise<User> {
+export function getUser(id: number): Promise<UserRow> {
   return dataLoader.load(id)
 }
 
-export function getUserByName(name: string): Promise<User | undefined> {
-  return db.findOne(User, { where: { username: name } })
+export async function getUserByName(name: string): Promise<UserRow | undefined> {
+  const [user] = await rdb.select().from(users)
+    .where(eq(users.username, name))
+    .limit(1)
+  return user
 }
