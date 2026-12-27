@@ -21,7 +21,9 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "graphql-codegen:watch": "graphql-codegen --watch",
-    "gen-client-types": "node dist/generate-client-types.js"
+    "gen-client-types": "node dist/generate-client-types.js",
+    "db:migrate": "pnpm build && node dist/db/migrate.js",
+    "db:mark-baseline-applied": "pnpm build && node dist/db/mark-baseline-applied.js"
   },
   "dependencies": {
     "@databases/pg": "^5.4.1",
@@ -39,6 +41,7 @@
     "cuid": "^2.1.8",
     "dataloader": "^2.0.0",
     "dotenv": "^16.0.1",
+    "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
     "glob": "^15.0.15",
     "got": "^11.8.6",
@@ -65,9 +68,11 @@
     "@types/lodash": "^4.17.28",
     "@types/node": "^22.20.8",
     "@types/oauth": "^0.9.1",
+    "@types/pg": "^8.23.1",
     "@types/ws": "^8.2.3",
     "@typescript-eslint/eslint-plugin": "^8.77.0",
     "@typescript-eslint/parser": "^8.77.0",
+    "drizzle-kit": "^0.31.11",
     "eslint": "^8.57.1",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^4.2.5",

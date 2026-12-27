@@ -75,6 +75,8 @@ Do not hand-edit generated GraphQL output. Change the schema or source operation
 
 The backend uses PostgreSQL. `backend-ts/schema.sql` is the base schema used for initialization; do not edit it for follow-up schema changes. Add further database changes as migrations under `backend-ts/migrations/`.
 
+The backend is migrating from TypeORM to Drizzle incrementally. The Drizzle schema lives in `backend-ts/src/db/schema.ts`; generate migrations with `pnpm -C backend-ts exec drizzle-kit generate`. The generated baseline (`migrations/drizzle/0000_baseline.sql`) is used for tests/e2e only — do not run it against existing production databases; run `pnpm -C backend-ts db:mark-baseline-applied` once instead, then `db:migrate` for later migrations. During the migration, Drizzle queries go through `rdb` from `src/db/tx.ts` and must be issued inside the legacy `db.transaction(...)` so they share the transaction's connection.
+
 Local configuration is derived from sample files:
 
 - `backend-ts/.env.sample` -> `backend-ts/.env`
