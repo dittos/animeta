@@ -1,10 +1,11 @@
 import { caching } from "cache-manager";
 import { sortBy } from "lodash";
-import { Record } from "src/entities/record.entity";
 import { StatusType } from "src/entities/status_type";
-import { User } from "src/entities/user.entity";
-import { WorkStaff } from "src/entities/work_staff.entity";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { and, desc, eq, inArray, ne, notInArray } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { persons, records, workStaff } from "src/db/schema";
+import type { UserRow } from "src/db/schema";
 
 export type CreditType =
   | 'ORIGINAL_WORK'
@@ -82,31 +83,31 @@ const creditTypeOrder: CreditType[] = [
   'MUSIC',
 ]
 const cache = caching({
-  store: 'memory',
+  store: "memory",
   ttl: 60 * 60,
 })
 
-export async function createRecommendationContext(workIds: number[], user: User): Promise<RecommendationContext> {
+export async function createRecommendationContext(workIds: number[], user: Pick<UserRow, 'id'>): Promise<RecommendationContext> {
   const relatedStaffs = new Map<number, RelatedStaffRow[]>()
   if (workIds.length > 0) {
-    const relatedStaffRows = await db.createQueryBuilder()
-      .from(WorkStaff, 's')
-      .select('s2.person_id', 'personId')
-      .addSelect('s2.task', 'staffTask')
-      .addSelect('s2.work_id', 'workId')
-      .addSelect('r.title', 'workTitle')
-      .innerJoin(WorkStaff, 's2', 's2.person_id = s.person_id AND s2.work_id <> s.work_id')
-      .innerJoin(Record, 'r', 'r.work_id = s2.work_id')
-      .where('s.work_id IN (:...workIds) AND s2.work_id NOT IN (:...workIds)', { workIds })
-      .andWhere('r.user_id = :userId', {userId: user.id})
-      .andWhere('r.status_type IN (:...statusTypes)', {statusTypes: [StatusType.WATCHING, StatusType.FINISHED]})
-      .groupBy('s2.person_id')
-      .addGroupBy('s2.task')
-      .addGroupBy('s2.work_id')
-      .addGroupBy('r.title')
-      .addGroupBy('r.updated_at')
-      .orderBy('r.updated_at', 'DESC')
-      .getRawMany<RelatedStaffRow>()
+    const s = alias(workStaff, 's')
+    const s2 = alias(workStaff, 's2')
+    const relatedStaffRows = await rdb.select({
+      personId: s2.person_id,
+      staffTask: s2.task,
+      workId: s2.work_id,
+      workTitle: records.title,
+    }).from(s)
+      .innerJoin(s2, and(eq(s2.person_id, s.person_id), ne(s2.work_id, s.work_id)))
+      .innerJoin(records, eq(records.work_id, s2.work_id))
+      .where(and(
+        inArray(s.work_id, workIds),
+        notInArray(s2.work_id, workIds),
+        eq(records.user_id, user.id),
+        inArray(records.status_type, [StatusType.WATCHING, StatusType.FINISHED]),
+      ))
+      .groupBy(s2.person_id, s2.task, s2.work_id, records.title, records.updated_at)
+      .orderBy(desc(records.updated_at))
     for (const row of relatedStaffRows) {
       const group = relatedStaffs.get(row.personId) ?? []
       relatedStaffs.set(row.personId, group.concat(row))
@@ -120,14 +121,21 @@ export async function generateRecommendations(workId: number, context: Recommend
   recommendationScore: number
 }> {
   const workCredits = await cache.wrap<Credit[]>(`credit:${workId}`, async () => {
-    return (await db.find(WorkStaff, { relations: ['person'], where: {work_id: workId} }))
+    const staffRows = await rdb.select({
+      task: workStaff.task,
+      name: persons.name,
+      personId: persons.id,
+    }).from(workStaff)
+      .innerJoin(persons, eq(persons.id, workStaff.person_id))
+      .where(eq(workStaff.work_id, workId))
+    return staffRows
       .map(staff => {
         const creditType = taskToCreditType[staff.task.toLowerCase()]
         if (!creditType) return null
         return {
           type: creditType,
-          name: staff.person.name,
-          personId: staff.person.id,
+          name: staff.name,
+          personId: staff.personId,
         }
       })
       .filter(it => it).map(it => it!)

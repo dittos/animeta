@@ -1,12 +1,6 @@
 import { GraphQLResolveInfo, print } from "graphql";
 import { MercuriusContext } from "mercurius";
 import * as Sentry from '@sentry/node';
-import { Category } from "src/entities/category.entity";
-import { History } from "src/entities/history.entity";
-import { Record } from "src/entities/record.entity";
-import { User } from "src/entities/user.entity";
-import { Work } from "src/entities/work.entity";
-import { EntityTarget } from "typeorm";
 
 const enum EntityType {
   Post = 'Post',
@@ -45,7 +39,6 @@ function entityIdToLegacyNodeId(databaseId: number): NodeId {
 }
 
 function createIdUtil<T extends {id: number}>(
-  entityClass: EntityTarget<T>,
   entityType: EntityType,
 ) {
   return {
@@ -70,8 +63,8 @@ function createIdUtil<T extends {id: number}>(
   }
 }
 
-export const UserId = createIdUtil(User, EntityType.User)
-export const RecordId = createIdUtil(Record, EntityType.Record)
-export const PostId = createIdUtil(History, EntityType.Post)
-export const CategoryId = createIdUtil(Category, EntityType.Category)
-export const WorkId = createIdUtil(Work, EntityType.Work)
+export const UserId = createIdUtil(EntityType.User)
+export const RecordId = createIdUtil(EntityType.Record)
+export const PostId = createIdUtil(EntityType.Post)
+export const CategoryId = createIdUtil(EntityType.Category)
+export const WorkId = createIdUtil(EntityType.Work)

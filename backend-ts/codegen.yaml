@@ -16,12 +16,12 @@ generates:
       # custom
       mapperTypeSuffix: Model
       mappers:
-        Post: src/entities/history.entity#History
+        Post: src/db/schema#HistoryRow
         User: src/entities/user.entity#User
-        Record: src/entities/record.entity#Record
-        Work: src/entities/work.entity#Work
+        Record: src/db/schema#RecordRow
+        Work: src/db/schema#WorkRow
         Episode: src/entities/episode.entity#Episode
-        Category: src/entities/category.entity#Category
+        Category: src/db/schema#CategoryRow
         TablePeriod: src/utils/period#Period
         Credit: src/services/recommendation#Credit
         WorkCredit: src/services/recommendation#WorkCredit

@@ -1,9 +1,9 @@
-import { User } from "src/entities/user.entity";
 import { Period } from "src/utils/period";
-import { Work } from "src/entities/work.entity";
-import { Record } from "src/entities/record.entity";
 import { createRecommendationContext, generateRecommendations, Recommendation } from "src/services/recommendation";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { eq } from "drizzle-orm";
+import { users, works } from "src/db/schema";
+import type { RecordRow, UserRow, WorkRow } from "src/db/schema";
 import { getRecordByUserAndWork } from "src/services/record";
 
 export const Periods = {
@@ -41,23 +41,29 @@ export async function getTablePeriodItems(
   onlyAdded: boolean,
   username: string | null,
   withRecommendations: boolean,
-  currentUser: User | null,
+  currentUser: Pick<UserRow, 'id'> | null,
 ): Promise<{
   title: string;
-  work: Work;
-  record?: Record | null;
+  work: WorkRow;
+  record?: RecordRow | null;
   recommendations?: Recommendation[];
   recommendationScore?: number;
 }[]> {
-  const works = await db.find(Work, { where: {first_period: period.toString()} })
-  const user = username ? await db.findOne(User, { where: {username} }) : currentUser
-  if (!user) return works.map(work => ({ title: work.metadata?.title ?? work.title, work }))
-  const records = await Promise.all(works.map(it => getRecordByUserAndWork(user, it)))
-  const recordsByWorkId = new Map<number, Record>(records.filter(it => it).map(it => [it!.work_id, it!]))
+  const workRows = await rdb.select().from(works)
+    .where(eq(works.first_period, period.toString()))
+  const [userByName] = username
+    ? await rdb.select().from(users).where(eq(users.username, username)).limit(1)
+    : []
+  const user: Pick<UserRow, 'id'> | null = username ? (userByName ?? null) : currentUser
+  if (!user) return workRows.map(work => ({ title: work.metadata?.title ?? work.title, work }))
+  const records = await Promise.all(workRows.map(it => getRecordByUserAndWork(user, it)))
+  const recordsByWorkId = new Map<number, RecordRow>(
+    records.filter((it): it is RecordRow => it != null).map(it => [it.work_id, it])
+  )
   const recommendationContext = withRecommendations && isRecommendationEnabled(period) && user
-    ? await createRecommendationContext(works.map(it => it.id), user)
+    ? await createRecommendationContext(workRows.map(it => it.id), user)
     : null
-  let result = works
+  let result = workRows
   if (onlyAdded) {
     result = result.filter(it => recordsByWorkId.has(it.id))
   }

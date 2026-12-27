@@ -6,7 +6,7 @@ import { getUserByName } from "src/services/user";
 import { StatusType } from "src/schemas/statusType";
 import { getUserPosts } from "src/services/post";
 import { StatusType as StatusTypeEnum } from "src/entities/status_type";
-import { History } from "src/entities/history.entity";
+import type { HistoryRow } from "src/db/schema";
 import { getRecord } from "src/services/record";
 
 export const ParamsSchema = Type.Object({
@@ -34,12 +34,12 @@ export default async function (params: Static<typeof ParamsSchema>): Promise<Sta
   }
 }
 
-async function serializeEntry(it: History) {
+async function serializeEntry(it: HistoryRow) {
   return {
     id: it.id.toString(),
     title: (await getRecord(it.record_id)).title,
     statusType: StatusTypeEnum[it.status_type] as StatusType,
-    status: it.status,
+    status: it.status ?? '',
     comment: it.comment,
     updatedAt: it.updated_at?.getTime() ?? 0,
   }

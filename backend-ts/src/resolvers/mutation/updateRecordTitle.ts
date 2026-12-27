@@ -1,18 +1,17 @@
 import { MutationResolvers } from "src/graphql/generated";
-import { db } from "src/database";
+import { getRecordOrFail, updateRecordWorkAndTitle } from "src/services/record";
 import { permissionDeniedException, requireUser } from "../utils";
-import { Record } from "src/entities/record.entity";
 import { getOrCreateWork } from "src/services/work";
-import { updateRecordWorkAndTitle } from "src/services/record";
+import { transaction } from "src/db/transaction";
 import { RecordId } from "../id";
 
 export const updateRecordTitle: MutationResolvers['updateRecordTitle'] = async (_, { input }, ctx) => {
   const currentUser = requireUser(ctx)
-  const record = await db.findOneOrFail(Record, RecordId.toDatabaseId(input.recordId))
+  const record = await getRecordOrFail(RecordId.toDatabaseId(input.recordId))
   if (currentUser.id !== record.user_id)
     throw permissionDeniedException()
   const work = await getOrCreateWork(input.title)
-  await db.transaction(async () =>
+  await transaction(async () =>
     // TODO: refetch record here
     updateRecordWorkAndTitle(record, work, input.title)
   )

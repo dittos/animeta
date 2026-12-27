@@ -1,7 +1,17 @@
-import { History } from "src/entities/history.entity";
 import { StatusType } from "src/entities/status_type";
 
-export function formatTweet(history: History): string {
+export type TweetHistory = {
+  id: number;
+  comment: string;
+  status: string | null;
+  status_type: StatusType;
+  contains_spoiler: boolean;
+  record: {
+    title: string;
+  };
+};
+
+export function formatTweet(history: TweetHistory): string {
   const title = history.record.title
   const status = formatStatusText(history)
   const url = `https://animeta.net/-${history.id}`
@@ -26,8 +36,8 @@ const STATUS_TYPE_TEXT = new Map<StatusType, string>()
   .set(StatusType.INTERESTED, '볼 예정')
   .set(StatusType.SUSPENDED, '중단')
 
-export function formatStatusText(history: History): string {
-  let status = history.status.trim()
+export function formatStatusText(history: TweetHistory): string {
+  let status = (history.status ?? '').trim()
   if (status !== '' && /[0-9]$/.test(status)) {
     status += '화'
   }

@@ -1,11 +1,12 @@
 import { SundayStartWeekRange } from "src/utils/sunday_start_week_range";
 import { Temporal } from "@js-temporal/polyfill";
-import { Work } from "src/entities/work.entity";
-import { History } from "src/entities/history.entity";
 import { diff, ranked } from "src/utils/chart";
 import { caching } from "cache-manager";
 import { getWorkImageUrl } from "src/services/work";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { and, desc, gte, lte, sql } from "drizzle-orm";
+import { recordHistory } from "src/db/schema";
+import type { WorkRow } from "src/db/schema";
 import { getWork } from "./work";
 
 export type WorkChartItem = {
@@ -50,7 +51,7 @@ async function getPopularWorksUncached(range: ChartRange): Promise<Array<WorkCha
   ])
   const chart = diff(ranked(currentChart), ranked(prevChart))
   const works = await Promise.all(chart.map(it => getWork(it.object)))
-  const worksById = new Map<number, Work>(works.map(it => [it.id, it]))
+  const worksById = new Map<number, WorkRow>(works.map(it => [it.id, it]))
   return chart.map(item => {
     const work = worksById.get(item.object)!
     const newItem: WorkChartItem = {
@@ -68,15 +69,18 @@ async function getPopularWorksUncached(range: ChartRange): Promise<Array<WorkCha
 async function getPopularWorks(range: ChartRange, limit?: number): Promise<Array<[number, number]>> {
   const startInstant = range.startDate().toZonedDateTime({ timeZone: defaultTimeZone }).toInstant()
   const endInstant = range.endDate().add({ days: 1 }).toZonedDateTime({ timeZone: defaultTimeZone }).toInstant()
-  let qb = db.createQueryBuilder()
-    .from(History, 'h')
-    .select('h.work_id', 'workId')
-    .addSelect('COUNT(DISTINCT h.user_id)', 'factor')
-    .where('h.updated_at BETWEEN :start AND :end', { start: new Date(startInstant.epochMilliseconds), end: new Date(endInstant.epochMilliseconds) })
-    .groupBy('h.work_id')
-    .having('COUNT(DISTINCT h.user_id) > 1')
-    .orderBy('factor', 'DESC')
-  if (limit) qb = qb.limit(limit)
-  const result = await qb.getRawMany()
+  const factorExpr = sql<string>`COUNT(DISTINCT ${recordHistory.user_id})`
+  const query = rdb.select({
+    workId: recordHistory.work_id,
+    factor: factorExpr,
+  }).from(recordHistory)
+    .where(and(
+      gte(recordHistory.updated_at, new Date(startInstant.epochMilliseconds)),
+      lte(recordHistory.updated_at, new Date(endInstant.epochMilliseconds)),
+    ))
+    .groupBy(recordHistory.work_id)
+    .having(sql`COUNT(DISTINCT ${recordHistory.user_id}) > 1`)
+    .orderBy(desc(factorExpr))
+  const result = await (limit ? query.limit(limit) : query)
   return result.map(it => [it.workId, Number(it.factor)])
 }

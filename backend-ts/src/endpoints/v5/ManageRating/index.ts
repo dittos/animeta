@@ -1,9 +1,11 @@
 import { Static, Type } from "@sinclair/typebox";
 import { FastifyRequest } from "fastify";
 import { ApiException } from "src/exceptions";
-import { User } from "src/entities/user.entity";
 import { getCurrentUser } from "src/auth";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { and, count, eq, isNotNull } from "drizzle-orm";
+import { records } from "src/db/schema";
+import type { UserRow } from "src/db/schema";
 import { getUnratedRecordCount } from "src/services/record";
 import { RatingSummary } from "src/schemas/record";
 
@@ -13,19 +15,17 @@ export const ResultSchema = Type.Object({
   unratedRecordCount: Type.Number(),
 });
 
-async function getRatingSummaries(user: User): Promise<RatingSummary[]> {
-  const ratingsWithCount: {rating: number; n: string}[] = await db.query(`
-    SELECT rating, COUNT(*) AS n
-    FROM record_record
-    WHERE user_id = $1 AND rating IS NOT NULL
-    GROUP BY rating
-  `, [user.id])
-  return ratingsWithCount.map(it => {
-    return {
-      rating: it.rating,
-      recordCount: Number(it.n),
-    }
-  })
+async function getRatingSummaries(user: Pick<UserRow, 'id'>): Promise<RatingSummary[]> {
+  const rows = await rdb.select({
+    rating: records.rating,
+    n: count(),
+  }).from(records)
+    .where(and(eq(records.user_id, user.id), isNotNull(records.rating)))
+    .groupBy(records.rating)
+  return rows.map(it => ({
+    rating: it.rating!,
+    recordCount: Number(it.n),
+  }))
 }
 
 export default async function(params: Static<typeof ParamsSchema>, request: FastifyRequest): Promise<Static<typeof ResultSchema>> {

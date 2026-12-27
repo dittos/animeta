@@ -26,7 +26,7 @@ export const Post: PostResolvers = {
     return getWork(id)
   },
   async episode(history) {
-    if (!/^[0-9]+$/.test(history.status)) return null
+    if (!history.status || !/^[0-9]+$/.test(history.status)) return null
     const work = await getWork(history.work_id)
     return getWorkEpisode(work, Number(history.status))
   },

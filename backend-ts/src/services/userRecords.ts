@@ -1,7 +1,8 @@
-import { Record } from "src/entities/record.entity";
 import { StatusType } from "src/entities/status_type";
-import { User } from "src/entities/user.entity";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { count, eq } from "drizzle-orm";
+import { records } from "src/db/schema";
+import type { UserRow } from "src/db/schema";
 
 export type CountByCriteria = {[key: string]: number} & {_all: number}
 
@@ -19,7 +20,7 @@ type CountGroupRow = {
 }
 
 export async function countRecordsForFilter(
-  user: User,
+  user: Pick<UserRow, 'id'>,
   {
     statusType,
     categoryId,
@@ -28,19 +29,18 @@ export async function countRecordsForFilter(
     categoryId: number | null,
   }
 ): Promise<RecordsCount> {
-  const counts: CountGroupRow[] = (await db.createQueryBuilder(Record, 'r')
-    .select('COUNT(*)', 'count')
-    .addSelect('status_type')
-    .addSelect('category_id')
-    .where({ user })
-    .groupBy('status_type')
-    .addGroupBy('category_id')
-    .getRawMany())
-    .map(it => ({
-      count: Number(it.count), // count(*) returned as string when getRawMany
-      status_type: it.status_type,
-      category_id: it.category_id,
-    }))
+  const countRows = await rdb.select({
+    count: count(),
+    status_type: records.status_type,
+    category_id: records.category_id,
+  }).from(records)
+    .where(eq(records.user_id, user.id))
+    .groupBy(records.status_type, records.category_id)
+  const counts: CountGroupRow[] = countRows.map(it => ({
+    count: Number(it.count),
+    status_type: it.status_type as StatusType,
+    category_id: it.category_id,
+  }))
   const filtered = filterCounts(counts, statusType, categoryId)
   const countByStatusType: CountByCriteria = { _all: 0 }
   for (const row of filterCounts(counts, null, categoryId)) {

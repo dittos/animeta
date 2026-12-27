@@ -2,10 +2,9 @@ import { timingSafeEqual } from 'crypto';
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as cuid from 'cuid';
 import { db } from 'src/database';
-import { Category } from 'src/entities/category.entity';
 import { History } from 'src/entities/history.entity';
-import { Record } from 'src/entities/record.entity';
 import { Person } from 'src/entities/person.entity';
+import { Record } from 'src/entities/record.entity';
 import { StatusType } from 'src/entities/status_type';
 import { TitleMapping } from 'src/entities/title_mapping.entity';
 import { TwitterSetting } from 'src/entities/twitter_setting.entity';
@@ -22,6 +21,7 @@ import { addRecordHistory, createRecord } from 'src/services/record';
 import { setPassword, createSession } from 'src/services/auth';
 import { addTitleMapping, getOrCreateWork } from 'src/services/work';
 import { rebuildWorkIndex } from 'src/services/indexer';
+import type { CategoryRow, HistoryRow, RecordRow } from 'src/db/schema';
 
 function requireTestToken(request: FastifyRequest, reply: FastifyReply, done: (err?: Error) => void) {
   const expected = process.env.ANIMETA_TEST_TOKEN;
@@ -58,14 +58,14 @@ function workDto(work: Work) {
   };
 }
 
-function categoryDto(category: Category) {
+function categoryDto(category: Pick<CategoryRow, 'id' | 'name'>) {
   return {
     id: category.id.toString(),
     name: category.name,
   };
 }
 
-function recordDto(record: Record) {
+function recordDto(record: Pick<RecordRow, 'id' | 'title' | 'work_id' | 'status' | 'status_type'>) {
   return {
     id: record.id.toString(),
     title: record.title,
@@ -75,7 +75,7 @@ function recordDto(record: Record) {
   };
 }
 
-function historyDto(history: History) {
+function historyDto(history: Pick<HistoryRow, 'id' | 'status' | 'status_type' | 'updated_at'>) {
   return {
     id: history.id.toString(),
     status: history.status,
