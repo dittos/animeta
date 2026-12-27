@@ -58,9 +58,6 @@ allowBuilds:
   esbuild: true
   msw: true
 
-patchedDependencies:
-  typeorm@0.2.45: patches/typeorm@0.2.45.patch
-
 packageExtensions:
   nuri@*:
     dependencies:

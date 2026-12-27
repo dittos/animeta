@@ -12,7 +12,7 @@ cd "$worktree"
 
 # Copy local-only configuration files from the canonical checkout.
 # Never overwrite files that already exist in the worktree.
-for file in backend-ts/.env backend-ts/ormconfig.json web/frontend/config.json; do
+for file in backend-ts/.env web/frontend/config.json; do
   if [[ ! -e "$file" && -e "$base/$file" ]]; then
     mkdir -p "$(dirname "$file")"
     cp "$base/$file" "$file"

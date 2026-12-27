@@ -4,8 +4,8 @@ import { DrizzleDb } from "./client";
 const drizzleTransaction = new AsyncLocalStorage<DrizzleDb>();
 
 /**
- * Drizzle database handle. Queries issued through `r.db` join the active
- * transaction when called inside `db.transaction(...)`.
+ * Drizzle database handle. Queries issued through `rdb` join the active
+ * transaction when called inside `transaction(...)`.
  */
 export const rdb = new Proxy<DrizzleDb>({} as DrizzleDb, {
   get(_, p: keyof DrizzleDb) {

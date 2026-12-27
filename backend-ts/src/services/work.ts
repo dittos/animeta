@@ -1,4 +1,3 @@
-import { Work as WorkEntity } from "src/entities/work.entity";
 import { WorkMetadata } from "src/schemas/work_metadata";
 import { Period } from "src/utils/period";
 import { ValidationError } from "src/services/exceptions";
@@ -22,15 +21,10 @@ import type { WorkIndexRow, WorkRow } from "src/db/schema";
 
 const mediaPublicBaseUrl = process.env.ANIMETA_MEDIA_PUBLIC_BASE_URL ?? 'https://storage.googleapis.com/animeta-static/media/';
 
-function toWork(row: WorkRow): WorkRow {
-  // Keep returned objects as TypeORM entity instances until test-api.ts is ported.
-  return Object.assign(new WorkEntity(), row);
-}
-
 async function findWorks(ids: readonly number[]): Promise<(WorkRow | null)[]> {
   if (ids.length === 0) return [];
   const rows = await rdb.select().from(works).where(inArray(works.id, Array.from(ids)));
-  return rows.map(toWork);
+  return rows;
 }
 
 async function findWorkIndexes(ids: readonly number[]): Promise<(WorkIndexRow | null)[]> {
@@ -119,7 +113,7 @@ export async function getOrCreateWorkEx(title: string): Promise<{work: WorkRow, 
     blacklisted: false,
     first_period: null,
   }).returning()
-  const work = toWork(row)
+  const work = row
   await rdb.insert(titleMappings).values({
     work_id: work.id,
     title,

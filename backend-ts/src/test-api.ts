@@ -1,27 +1,31 @@
 import { timingSafeEqual } from 'crypto';
 import { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import * as cuid from 'cuid';
-import { db } from 'src/database';
-import { History } from 'src/entities/history.entity';
-import { Person } from 'src/entities/person.entity';
-import { Record } from 'src/entities/record.entity';
+import { rdb } from 'src/db/tx';
+import { eq } from 'drizzle-orm';
+import {
+  persons,
+  recordHistory,
+  records,
+  titleMappings,
+  twitterSettings,
+  users,
+  workCast,
+  workCompany,
+  workIndex,
+  workPeriodIndex,
+  workStaff,
+  workTitleIndex,
+  works,
+} from 'src/db/schema';
+import type { CategoryRow, HistoryRow, RecordRow, UserRow, WorkRow } from 'src/db/schema';
 import { StatusType } from 'src/entities/status_type';
-import { TitleMapping } from 'src/entities/title_mapping.entity';
-import { TwitterSetting } from 'src/entities/twitter_setting.entity';
-import { User } from 'src/entities/user.entity';
-import { Work } from 'src/entities/work.entity';
-import { WorkCast } from 'src/entities/work_cast.entity';
-import { WorkCompany } from 'src/entities/work_company.entity';
-import { WorkIndex } from 'src/entities/work_index.entity';
-import { WorkPeriodIndex } from 'src/entities/work_period_index.entity';
-import { WorkStaff } from 'src/entities/work_staff.entity';
-import { WorkTitleIndex } from 'src/entities/work_title_index.entity';
+import { getPerson } from 'src/services/admin/person';
 import { createCategory } from 'src/services/category';
-import { addRecordHistory, createRecord } from 'src/services/record';
+import { addRecordHistory, createRecord, getRecordOrFail } from 'src/services/record';
 import { setPassword, createSession } from 'src/services/auth';
-import { addTitleMapping, getOrCreateWork } from 'src/services/work';
+import { addTitleMapping, getOrCreateWork, getWorkOrFail, saveWork } from 'src/services/work';
 import { rebuildWorkIndex } from 'src/services/indexer';
-import type { CategoryRow, HistoryRow, RecordRow } from 'src/db/schema';
 
 function requireTestToken(request: FastifyRequest, reply: FastifyReply, done: (err?: Error) => void) {
   const expected = process.env.ANIMETA_TEST_TOKEN;
@@ -42,7 +46,7 @@ function requireTestToken(request: FastifyRequest, reply: FastifyReply, done: (e
   done();
 }
 
-function userDto(user: User) {
+function userDto(user: Pick<UserRow, 'id' | 'username' | 'date_joined'>) {
   return {
     id: user.id.toString(),
     username: user.username,
@@ -51,7 +55,7 @@ function userDto(user: User) {
   };
 }
 
-function workDto(work: Work) {
+function workDto(work: Pick<WorkRow, 'id' | 'title'>) {
   return {
     id: work.id.toString(),
     title: work.title,
@@ -84,6 +88,14 @@ function historyDto(history: Pick<HistoryRow, 'id' | 'status' | 'status_type' | 
   };
 }
 
+async function getUserOrFail(id: string): Promise<UserRow> {
+  const [user] = await rdb.select().from(users)
+    .where(eq(users.id, Number(id)))
+    .limit(1)
+  if (!user) throw new Error(`User ${id} not found`)
+  return user
+}
+
 export function registerTestApi(server: FastifyInstance) {
   const token = process.env.ANIMETA_TEST_TOKEN;
   if (!token) throw new Error('ANIMETA_TEST_TOKEN is not set');
@@ -96,7 +108,7 @@ export function registerTestApi(server: FastifyInstance) {
         isStaff?: boolean;
         password?: string;
       };
-      const user = db.create(User, {
+      const user = {
         username: cuid(),
         first_name: '',
         last_name: '',
@@ -107,32 +119,32 @@ export function registerTestApi(server: FastifyInstance) {
         is_superuser: false,
         last_login: new Date(),
         date_joined: new Date(),
-      });
+      };
       if (params.password) {
         await setPassword(user, params.password);
       }
-      await db.save(user);
-      return userDto(user);
+      const [created] = await rdb.insert(users).values(user).returning();
+      return userDto(created);
     });
 
     app.post('/users/:id/password', async request => {
-      const user = await db.findOneOrFail(User, (request.params as { id: string }).id);
+      const user = await getUserOrFail((request.params as { id: string }).id);
       const { password } = request.body as { password: string };
       await setPassword(user, password);
-      await db.save(user);
+      await rdb.update(users).set({ password: user.password }).where(eq(users.id, user.id));
       return { ok: true };
     });
 
     app.post('/users/:id/session', async request => {
-      const user = await db.findOneOrFail(User, (request.params as { id: string }).id);
+      const user = await getUserOrFail((request.params as { id: string }).id);
       return { sessionKey: createSession(user, false).sessionKey };
     });
 
     app.post('/users/:id/twitter-setting', async request => {
-      const user = await db.findOneOrFail(User, (request.params as { id: string }).id);
+      const user = await getUserOrFail((request.params as { id: string }).id);
       const params = request.body as { key: string; secret: string };
-      await db.save(TwitterSetting, {
-        user,
+      await rdb.insert(twitterSettings).values({
+        user_id: user.id,
         key: params.key,
         secret: params.secret,
       });
@@ -140,8 +152,11 @@ export function registerTestApi(server: FastifyInstance) {
     });
 
     app.get('/users/:id/twitter-setting', async request => {
-      const user = await db.findOneOrFail(User, (request.params as { id: string }).id);
-      return await db.findOne(TwitterSetting, { where: { user } }) ?? null;
+      const user = await getUserOrFail((request.params as { id: string }).id);
+      const [setting] = await rdb.select().from(twitterSettings)
+        .where(eq(twitterSettings.user_id, user.id))
+        .limit(1);
+      return setting ?? null;
     });
 
     app.post('/works', async request => {
@@ -158,39 +173,43 @@ export function registerTestApi(server: FastifyInstance) {
       if (params.periods?.length) {
         work.first_period = params.periods[0];
       }
-      await db.save(work);
+      await saveWork(work);
       return workDto(work);
     });
 
     app.post('/works/:id/title-mappings', async request => {
-      const work = await db.findOneOrFail(Work, (request.params as { id: string }).id);
+      const work = await getWorkOrFail(Number((request.params as { id: string }).id));
       const { title } = request.body as { title: string };
       await addTitleMapping(work, title);
       return { ok: true };
     });
 
     app.post('/works/:id/staffs', async request => {
-      const work = await db.findOneOrFail(Work, (request.params as { id: string }).id);
+      const work = await getWorkOrFail(Number((request.params as { id: string }).id));
       const params = request.body as {
         personId?: string;
         personName?: string;
         task: string;
         position?: number;
       };
-      const person = params.personId
-        ? await db.findOneOrFail(Person, params.personId)
-        : await db.save(db.create(Person, {
+      let person;
+      if (params.personId) {
+        person = await getPerson(Number(params.personId));
+        if (!person) throw new Error(`Person ${params.personId} not found`);
+      } else {
+        ;[person] = await rdb.insert(persons).values({
           name: params.personName ?? cuid(),
           metadata: null,
           ann_id: null,
-        }));
-      const staff = await db.save(db.create(WorkStaff, {
+        }).returning();
+      }
+      const [staff] = await rdb.insert(workStaff).values({
         work_id: work.id,
-        person,
+        person_id: person.id,
         task: params.task,
         position: params.position ?? 0,
         metadata: null,
-      }));
+      }).returning();
       return {
         id: staff.id.toString(),
         personId: person.id.toString(),
@@ -199,7 +218,7 @@ export function registerTestApi(server: FastifyInstance) {
 
     app.post('/categories', async request => {
       const params = request.body as { userId: string; name?: string };
-      const user = await db.findOneOrFail(User, params.userId);
+      const user = await getUserOrFail(params.userId);
       const category = await createCategory(user, { name: params.name ?? cuid() });
       return categoryDto(category);
     });
@@ -213,8 +232,10 @@ export function registerTestApi(server: FastifyInstance) {
         status?: string;
         statusType?: StatusType;
       };
-      const user = params.userId ? await db.findOneOrFail(User, params.userId) : await createFixtureUser();
-      const work = params.workId ? await db.findOneOrFail(Work, params.workId) : await getOrCreateWork(cuid());
+      const user = params.userId ? await getUserOrFail(params.userId) : await createFixtureUser();
+      const work = params.workId
+        ? await getWorkOrFail(Number(params.workId))
+        : await getOrCreateWork(cuid());
       const { record, history } = await createRecord(user, work, {
         title: work.title,
         status: params.status ?? '1',
@@ -228,10 +249,10 @@ export function registerTestApi(server: FastifyInstance) {
 
     app.post('/histories', async request => {
       const params = request.body as { recordId: string; comment?: string };
-      const record = await db.findOneOrFail(Record, params.recordId);
+      const record = await getRecordOrFail(Number(params.recordId));
       const history = await addRecordHistory(record, {
-        status: record.status,
-        statusType: record.status_type,
+        status: record.status ?? '',
+        statusType: record.status_type as StatusType,
         comment: params.comment ?? '',
         containsSpoiler: false,
         rating: null,
@@ -245,29 +266,29 @@ export function registerTestApi(server: FastifyInstance) {
     });
 
     app.delete('/records', async () => {
-      await db.delete(History, {});
-      await db.delete(Record, {});
+      await rdb.delete(recordHistory);
+      await rdb.delete(records);
       return { ok: true };
     });
 
     app.delete('/works', async () => {
-      await db.delete(History, {});
-      await db.delete(Record, {});
-      await db.delete(WorkCast, {});
-      await db.delete(WorkStaff, {});
-      await db.delete(WorkCompany, {});
-      await db.delete(WorkPeriodIndex, {});
-      await db.delete(WorkTitleIndex, {});
-      await db.delete(TitleMapping, {});
-      await db.delete(WorkIndex, {});
-      await db.delete(Work, {});
+      await rdb.delete(recordHistory);
+      await rdb.delete(records);
+      await rdb.delete(workCast);
+      await rdb.delete(workStaff);
+      await rdb.delete(workCompany);
+      await rdb.delete(workPeriodIndex);
+      await rdb.delete(workTitleIndex);
+      await rdb.delete(titleMappings);
+      await rdb.delete(workIndex);
+      await rdb.delete(works);
       return { ok: true };
     });
   }, { prefix: '/__test' });
 }
 
-async function createFixtureUser(): Promise<User> {
-  const user = db.create(User, {
+async function createFixtureUser(): Promise<UserRow> {
+  const [user] = await rdb.insert(users).values({
     username: cuid(),
     first_name: '',
     last_name: '',
@@ -278,6 +299,6 @@ async function createFixtureUser(): Promise<User> {
     is_superuser: false,
     last_login: new Date(),
     date_joined: new Date(),
-  });
-  return db.save(user);
+  }).returning();
+  return user;
 }

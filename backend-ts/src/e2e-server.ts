@@ -1,6 +1,5 @@
 import * as dotenv from 'dotenv';
 import getTestDatabase from '@databases/pg-test';
-import { Connection, createConnection } from 'typeorm';
 import { closeDb } from './db/client';
 import { runMigrations } from './db/migrate';
 
@@ -12,19 +11,11 @@ process.env.ANIMETA_E2E = process.env.ANIMETA_E2E ?? 'true';
 
 async function main() {
   const testDatabase = await getTestDatabase();
-  let connection: Connection | null = null;
 
   try {
     process.env.DATABASE_URL = testDatabase.databaseURL;
 
     await runMigrations();
-
-    connection = await createConnection({
-      type: 'postgres',
-      url: process.env.DATABASE_URL,
-      entities: [`${__dirname}/**/*.entity{.ts,.js}`],
-      migrationsRun: false,
-    });
 
     const { server } = await import('./server');
     const port = Number(process.env.PORT ?? process.env.ANIMETA_PORT ?? 8082);
@@ -43,7 +34,6 @@ async function main() {
       if (shuttingDown) return;
       shuttingDown = true;
       await server.close();
-      await connection?.close();
       await closeDb();
       await testDatabase.kill();
     }
@@ -61,7 +51,6 @@ async function main() {
       });
     });
   } catch (e) {
-    await connection?.close();
     await closeDb();
     await testDatabase.kill();
     throw e;

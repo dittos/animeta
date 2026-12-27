@@ -16,11 +16,13 @@ https://animeta.net/
 
 ### DB 초기화
 
-PostgreSQL DB에 `schema.sql`을 반영합니다.
+    pnpm -C backend-ts db:migrate
+
+기존 운영 DB에는 최초 1회 `pnpm -C backend-ts db:mark-baseline-applied`를 실행합니다.
 
 ### 설정
 
-`.env.sample`, `ormconfig.json.sample`을 가지고 `.env`, `ormconfig.json`를 작성합니다.
+`.env.sample`을 가지고 `.env`를 작성합니다. (`DATABASE_URL`)
 
 ### 개발 서버 실행
 

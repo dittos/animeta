@@ -6,13 +6,12 @@ Animeta is a web service for tracking anime viewing records. The repository is a
 
 ## Repository Layout
 
-- `backend-ts/`: NestJS/TypeScript backend API, GraphQL schema and resolvers, TypeORM entities, services, PostgreSQL setup, and backend unit tests.
+- `backend-ts/`: Fastify/TypeScript backend API, GraphQL schema and resolvers, Drizzle schema, services, PostgreSQL setup, and backend unit tests.
 - `backend-e2e/`: Black-box backend contract/e2e tests that run against an already running backend server.
 - `web/frontend/`: React 17 frontend using Vite, React Router 5, TypeScript/JavaScript, LESS, MUI, React Bootstrap, and GraphQL operations.
 - `web/frontend-server/`: Express/serverless frontend server and SSR-related code.
 - `web/shared/`: Shared web GraphQL/types package.
 - `docs/`: Project documentation.
-- `patches/`: pnpm patched dependencies.
 
 ## Package Manager
 
@@ -73,14 +72,11 @@ Do not hand-edit generated GraphQL output. Change the schema or source operation
 
 ## Database And Local Config
 
-The backend uses PostgreSQL. `backend-ts/schema.sql` is the base schema used for initialization; do not edit it for follow-up schema changes. Add further database changes as migrations under `backend-ts/migrations/`.
-
-The backend is migrating from TypeORM to Drizzle incrementally. The Drizzle schema lives in `backend-ts/src/db/schema.ts`; generate migrations with `pnpm -C backend-ts exec drizzle-kit generate`. The generated baseline (`migrations/drizzle/0000_baseline.sql`) is used for tests/e2e only — do not run it against existing production databases; run `pnpm -C backend-ts db:mark-baseline-applied` once instead, then `db:migrate` for later migrations. During the migration, Drizzle queries go through `rdb` from `src/db/tx.ts` and must be issued inside the legacy `db.transaction(...)` so they share the transaction's connection.
+The backend uses PostgreSQL with Drizzle ORM. The schema lives in `backend-ts/src/db/schema.ts`; generate migrations with `pnpm -C backend-ts exec drizzle-kit generate`. The generated baseline (`migrations/drizzle/0000_baseline.sql`) is used for tests/e2e only — do not run it against existing production databases; run `pnpm -C backend-ts db:mark-baseline-applied` once instead, then `db:migrate` for later migrations. Queries go through `rdb` from `src/db/tx.ts`, and transactions use `transaction()` from `src/db/transaction.ts`.
 
 Local configuration is derived from sample files:
 
 - `backend-ts/.env.sample` -> `backend-ts/.env`
-- `backend-ts/ormconfig.json.sample` -> `backend-ts/ormconfig.json`
 - `web/frontend/config.json.sample` -> `web/frontend/config.json`
 
 Do not commit real local config, credentials, tokens, database URLs, or production-derived secrets.
@@ -161,4 +157,4 @@ Testing and mocks:
 
 ## Worktrees
 
-OpenCode worktree creation runs `.opencode/scripts/worktree-setup.sh` through the project's `commands.start` setting. The script copies missing gitignored local config files (`backend-ts/.env`, `backend-ts/ormconfig.json`, `web/frontend/config.json`) from `OPENCODE_WORKTREE_BASE` and runs `pnpm install --frozen-lockfile`.
+OpenCode worktree creation runs `.opencode/scripts/worktree-setup.sh` through the project's `commands.start` setting. The script copies missing gitignored local config files (`backend-ts/.env`, `web/frontend/config.json`) from `OPENCODE_WORKTREE_BASE` and runs `pnpm install --frozen-lockfile`.

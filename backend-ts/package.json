@@ -26,7 +26,6 @@
     "db:mark-baseline-applied": "pnpm build && node dist/db/mark-baseline-applied.js"
   },
   "dependencies": {
-    "@databases/pg": "^5.4.1",
     "@google-cloud/storage": "^9.1.0",
     "@immobiliarelabs/fastify-sentry": "^9.0.1",
     "@js-temporal/polyfill": "^0.3.0",
@@ -50,11 +49,9 @@
     "mercurius": "^16.14.3",
     "oauth": "^0.9.15",
     "pg": "^8.5.1",
-    "reflect-metadata": "^0.1.13",
     "rimraf": "^3.0.2",
     "rxjs": "^7.5.4",
-    "tempy": "^1.0.1",
-    "typeorm": "^0.2.30"
+    "tempy": "^1.0.1"
   },
   "devDependencies": {
     "@databases/pg-test": "^3.1.1",
