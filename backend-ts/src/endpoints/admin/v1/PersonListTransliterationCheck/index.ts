@@ -1,6 +1,6 @@
 import { Static, Type } from "@sinclair/typebox";
-import { db } from "src/database";
-import { sql, pgFormat } from '@databases/pg'
+import { sql } from "drizzle-orm";
+import { rdb } from "src/db/tx";
 import { maxBy } from "lodash";
 import { Nullable } from "src/schemas/common";
 
@@ -26,7 +26,7 @@ export default async function(params: Static<typeof ParamsSchema>): Promise<Stat
     "original story",
     "original manga",
   ].map(it => sql`${it}`), sql`, `)})`
-  const query = sql`
+  const result = (await rdb.execute(sql`
     select
       p.id AS id, p.name AS name, count(*) AS count
     from
@@ -50,8 +50,7 @@ export default async function(params: Static<typeof ParamsSchema>): Promise<Stat
       and wpi.period < ${params.period}
     group by p.id, p.name
     having count(*) >= 1
-  `.format(pgFormat)
-  const result: { id: number; name: string; count: number; }[] = await db.query(query.text, query.values)
+  `)).rows as unknown as { id: number; name: string; count: number; }[]
   return Promise.all(result.map(async it => ({
     personId: it.id.toString(),
     name: it.name,
@@ -65,13 +64,12 @@ let transliterationMappingCache: Map<string, string> | null = null
 async function getTransliterationMapping(): Promise<NonNullable<typeof transliterationMappingCache>> {
   if (!transliterationMappingCache) {
     transliterationMappingCache = new Map()
-    const query = sql`
+    const result = (await rdb.execute(sql`
       select name, metadata->>'name_en' as name_en
       from person
       where name != metadata->>'name_en'
       limit 20000 -- cap memory
-    `.format(pgFormat)
-    const result: {name: string, name_en: string}[] = await db.query(query.text, query.values)
+    `)).rows as unknown as {name: string, name_en: string}[]
     const mapping: Map<string, string[]> = new Map()
     for (const {name, name_en} of result) {
       const parts = name.split(' ')

@@ -1,10 +1,11 @@
 import { WorkMetadata, WorkResolvers, WorkSchedule } from "src/graphql/generated"
-import { Work as WorkEntity } from "src/entities/work.entity"
+import type { WorkRow } from "src/db/schema"
 import { Schedule } from "src/schemas/work_metadata"
 import { Temporal } from "@js-temporal/polyfill"
 import { getWorkEpisode, getWorkEpisodes, getWorkIndex, getWorkImageUrl } from "src/services/work"
-import { db } from "src/database"
-import { Record } from "src/entities/record.entity"
+import { count, eq } from "drizzle-orm"
+import { rdb } from "src/db/tx"
+import { records } from "src/db/schema"
 import { getRecordByUserAndWork } from "src/services/record"
 import { getWorkPosts } from "src/services/post"
 import { PostId, WorkId } from "./id"
@@ -12,12 +13,15 @@ import { PostId, WorkId } from "./id"
 export const Work: WorkResolvers = {
   id: WorkId.resolver,
   databaseId: (entity) => entity.id.toString(),
-  
+
   imageUrl: (work) => getWorkImageUrl(work),
   record: (work, _, ctx) => ctx.currentUser ? getRecordByUserAndWork(ctx.currentUser, work) : null,
   recordCount: async (work) => {
     const index = await getWorkIndex(work.id)
-    return index?.record_count ?? await db.count(Record, { where: {work_id: work.id} })
+    if (index) return index.record_count
+    const [row] = await rdb.select({ count: count() }).from(records)
+      .where(eq(records.work_id, work.id))
+    return row?.count ?? 0
   },
   metadata: (work) => serializeMetadata(work),
   episodes: (work) => getWorkEpisodes(work),
@@ -30,7 +34,7 @@ export const Work: WorkResolvers = {
     })
 }
 
-function serializeMetadata(work: WorkEntity): WorkMetadata | null {
+function serializeMetadata(work: WorkRow): WorkMetadata | null {
   const metadata = work.metadata
   if (!metadata) return null
 

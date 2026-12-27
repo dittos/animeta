@@ -1,5 +1,4 @@
 import { Static, Type } from "@sinclair/typebox";
-import { db } from "src/database";
 import { LATEST_WORK_METADATA_VERSION, WorkMetadata } from "src/schemas/work_metadata";
 import { AdminWorkDto } from "src/schemas/admin";
 import { serializeAdminWork } from "src/serializers/adminWork";
@@ -7,6 +6,7 @@ import { getAnnMetadata, GetAnnMetadataResult, importAnnMetadata } from "src/ser
 import { crawlImage } from "src/services/admin/image";
 import { ValidationError } from "src/services/exceptions";
 import { applyWorkMetadata, getOrCreateWorkEx, getWork } from "src/services/work";
+import { transaction } from "src/db/transaction";
 
 export const ParamsSchema = Type.Object({
   title: Type.String(),
@@ -20,7 +20,7 @@ export default async function(params: Static<typeof ParamsSchema>): Promise<Stat
   if (annId) {
     annMetadata = await getAnnMetadata(annId)
   }
-  const {work, imageError} = await db.transaction(async () => {
+  const {work, imageError} = await transaction(async () => {
     const {work, isNew} = await getOrCreateWorkEx(params.title)
     if (!isNew) {
       throw new ValidationError('Work already exists', {id: work.id, title: work.title})

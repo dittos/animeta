@@ -1,8 +1,8 @@
 import { Static, Type } from "@sinclair/typebox";
-import { Record } from "src/entities/record.entity";
-import { Work } from "src/entities/work.entity";
-import { WorkIndex } from "src/entities/work_index.entity";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { count, desc, eq } from "drizzle-orm";
+import { records, works } from "src/db/schema";
+import { getWorkIndex } from "src/services/work";
 
 export const ParamsSchema = Type.Object({
   orphans: Type.Optional(Type.Boolean()),
@@ -15,25 +15,23 @@ export const ResultSchema = Type.Array(Type.Object({
 }));
 
 export default async function(params: Static<typeof ParamsSchema>): Promise<Static<typeof ResultSchema>> {
-  const works = await db.find(Work, {
-    where: {
-      blacklisted: false,
-      // TODO: onlyOrphans
-    },
-    order: {id: 'DESC'},
-    skip: params.offset ?? 0,
-    take: 50,
-  })
-  return Promise.all(works.map(async it => ({
+  const workRows = await rdb.select().from(works)
+    .where(eq(works.blacklisted, false))
+    .orderBy(desc(works.id))
+    .limit(50)
+    .offset(params.offset ?? 0)
+  return Promise.all(workRows.map(async it => ({
     id: it.id.toString(),
     title: it.title,
     record_count: await getRecordCount(it),
   })))
 }
 
-async function getRecordCount(work: Work): Promise<number> {
+async function getRecordCount(work: typeof works.$inferSelect): Promise<number> {
   // TODO: batching
-  const index = await db.findOne(WorkIndex, {where: {work_id: work.id}})
+  const index = await getWorkIndex(work.id)
   if (index) return index.record_count
-  return db.count(Record, {where: {work_id: work.id}})
+  const [row] = await rdb.select({ count: count() }).from(records)
+    .where(eq(records.work_id, work.id))
+  return row?.count ?? 0
 }

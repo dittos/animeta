@@ -1,7 +1,8 @@
-import { db } from "src/database";
-import { createConnection, IsNull, Not } from "typeorm";
+import { rdb } from "src/db/tx";
+import { closeDb } from "src/db/client";
+import { isNotNull } from "drizzle-orm";
+import { works } from "src/db/schema";
 import * as Sentry from '@sentry/node';
-import { Work } from "src/entities/work.entity";
 import * as tempy from "tempy";
 import * as fs from 'fs'
 import * as path from "path";
@@ -11,15 +12,12 @@ import { Temporal } from "@js-temporal/polyfill";
 Sentry.init()
 
 async function dumpWork(tempDir: string) {
-  const works = await db.find(Work, {
-    where: {
-      metadata: Not(IsNull())
-    }
-  })
+  const workRows = await rdb.select().from(works)
+    .where(isNotNull(works.metadata))
 
   {
     const handle = await fs.promises.open(path.join(tempDir, 'work.ndjson'), 'w')
-    for (const work of works) {
+    for (const work of workRows) {
       await handle.write(JSON.stringify({ id: work.id, canonicalTitle: work.title, ...work.metadata }))
       await handle.write('\n')
     }
@@ -29,8 +27,7 @@ async function dumpWork(tempDir: string) {
 
 async function main() {
   console.info('Starting dump')
-  
-  const conn = await createConnection()
+
   try {
     const tempDir = tempy.directory()
     await dumpWork(tempDir)
@@ -46,7 +43,7 @@ async function main() {
 
     console.info('Done')
   } finally {
-    await conn.close()
+    await closeDb()
   }
 }
 

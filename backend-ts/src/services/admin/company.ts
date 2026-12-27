@@ -1,45 +1,64 @@
-import { Company } from "src/entities/company.entity";
-import { CompanyAnnIds } from "src/entities/company_ann_ids.entity";
-import { WorkCompany } from "src/entities/work_company.entity";
 import { LATEST_WORK_METADATA_VERSION } from "src/schemas/work_metadata";
 import { ValidationError } from "src/services/exceptions";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { eq } from "drizzle-orm";
+import { companies, companyAnnIds, workCompany, works } from "src/db/schema";
+import type { CompanyRow } from "src/db/schema";
 import { applyWorkMetadata } from "../work";
 
-export async function getOrCreateCompany(name: string, annId?: number): Promise<Company> {
+export async function getCompany(id: number): Promise<CompanyRow | undefined> {
+  const [company] = await rdb.select().from(companies)
+    .where(eq(companies.id, id))
+    .limit(1)
+  return company
+}
+
+export async function getOrCreateCompany(name: string, annId?: number): Promise<CompanyRow> {
   if (annId) {
-    const existingByAnnId = await db.createQueryBuilder(Company, 'c')
-      .leftJoin(CompanyAnnIds, 'cai', 'cai.company_id = c.id')
-      .where('cai.ann_ids = :annId', {annId})
-      .getOne()
+    const [existingByAnnId] = await rdb.select({
+      id: companies.id,
+      name: companies.name,
+      metadata: companies.metadata,
+      ann_id: companies.ann_id,
+    }).from(companies)
+      .innerJoin(companyAnnIds, eq(companyAnnIds.company_id, companies.id))
+      .where(eq(companyAnnIds.ann_ids, annId))
+      .limit(1)
     if (existingByAnnId) return existingByAnnId
   }
-  const existingByName = await db.findOne(Company, {where: {name}})
+  const [existingByName] = await rdb.select().from(companies)
+    .where(eq(companies.name, name))
+    .limit(1)
   if (existingByName) return existingByName
-  const company = new Company()
-  company.name = name
-  company.metadata = null
-  company.ann_id = annId ?? null
-  await db.save(company)
+  const [company] = await rdb.insert(companies).values({
+    name,
+    metadata: null,
+    ann_id: annId ?? null,
+  }).returning()
   if (annId) {
-    const cai = new CompanyAnnIds()
-    cai.company_id = company.id
-    cai.ann_ids = annId
-    await db.save(cai)
+    await rdb.insert(companyAnnIds).values({
+      company_id: company.id,
+      ann_ids: annId,
+    })
   }
   return company
 }
 
-export async function mergeCompany(company: Company, other: Company) {
+export async function mergeCompany(company: CompanyRow, other: CompanyRow) {
   if (company.id === other.id)
     throw new ValidationError('Cannot merge itself')
 
-  const otherWorks = await db.find(WorkCompany, {where: {company: other}, relations: ['work', 'company']})
-  if (otherWorks.some(it => it.company.id === company.id))
+  const otherWorks = await rdb.select({
+    work: works,
+    companyId: workCompany.company_id,
+  }).from(workCompany)
+    .innerJoin(works, eq(works.id, workCompany.work_id))
+    .where(eq(workCompany.company_id, other.id))
+  if (otherWorks.some(it => it.companyId === company.id))
     throw new ValidationError('Works with conflict exists')
 
-  for (const workCompany of otherWorks) {
-    const work = workCompany.work!
+  for (const workCompanyRow of otherWorks) {
+    const work = workCompanyRow.work
     const metadata = work.metadata ?? {version: LATEST_WORK_METADATA_VERSION}
     await applyWorkMetadata(work, {
       ...metadata,
@@ -47,12 +66,12 @@ export async function mergeCompany(company: Company, other: Company) {
     })
   }
 
-  await db.update(CompanyAnnIds, /* where */ {company_id: other.id}, /* updates */ {company_id: company.id})
-  
-  await db.remove(other)
+  await rdb.update(companyAnnIds).set({ company_id: company.id }).where(eq(companyAnnIds.company_id, other.id))
+
+  await rdb.delete(companies).where(eq(companies.id, other.id))
 }
 
-export async function renameCompany(company: Company, name: string) {
+export async function renameCompany(company: CompanyRow, name: string) {
   name = name.trim()
   if (name === '')
     throw new ValidationError('Empty name is not allowed')
@@ -60,15 +79,20 @@ export async function renameCompany(company: Company, name: string) {
   if (company.name === name)
     return;
 
-  if (await db.findOne(Company, {where: {name}}))
+  const [existing] = await rdb.select({ id: companies.id }).from(companies)
+    .where(eq(companies.name, name))
+    .limit(1)
+  if (existing)
     throw new ValidationError('Name collsion')
 
   const prevName = company.name
   company.name = name
-  await db.save(company)
+  await rdb.update(companies).set({ name }).where(eq(companies.id, company.id))
 
-  for (const workCompany of await db.find(WorkCompany, {where: {company}, relations: ['work']})) {
-    const work = workCompany.work!
+  const worksByCompany = await rdb.select({ work: works }).from(workCompany)
+    .innerJoin(works, eq(works.id, workCompany.work_id))
+    .where(eq(workCompany.company_id, company.id))
+  for (const { work } of worksByCompany) {
     const metadata = work.metadata ?? {version: LATEST_WORK_METADATA_VERSION}
     await applyWorkMetadata(work, {
       ...metadata,

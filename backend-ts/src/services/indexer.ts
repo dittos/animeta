@@ -1,38 +1,38 @@
-import { Work } from "src/entities/work.entity";
-import { WorkIndex } from "src/entities/work_index.entity";
-import { db } from "src/database";
+import { count } from "drizzle-orm";
+import { rdb } from "src/db/tx";
+import { transaction } from "src/db/transaction";
+import { records, workIndex, works } from "src/db/schema";
 
 export async function rebuildWorkIndex() {
-  const recordCounts: {work_id: number; c: number}[] = await db.query(`
-    SELECT work_id, COUNT(*) as c
-    FROM record_record
-    GROUP BY work_id
-  `)
-  const recordCountsMap = new Map()
-  for (const {work_id, c} of recordCounts) {
-    recordCountsMap.set(work_id, c)
+  const recordCountRows = await rdb.select({
+    work_id: records.work_id,
+    c: count(),
+  }).from(records).groupBy(records.work_id)
+  const recordCountsMap = new Map<number, number>()
+  for (const {work_id, c} of recordCountRows) {
+    recordCountsMap.set(work_id, Number(c))
   }
-  const works = await db.find(Work)
-  console.info(`[WorkIndex] creating ${works.length}`)
-  await db.transaction(async () => {
-    await db.delete(WorkIndex, {})
-    let batch: WorkIndex[] = []
-    for (const work of works) {
-      const index = new WorkIndex()
-      index.work_id = work.id
-      index.title = work.title
-      index.record_count = recordCountsMap.get(work.id) ?? 0
-      index.rank = 0
-      index.blacklisted = work.blacklisted
-      index.verified = work.metadata != null
-      batch.push(index)
+  const workRows = await rdb.select().from(works)
+  console.info(`[WorkIndex] creating ${workRows.length}`)
+  await transaction(async () => {
+    await rdb.delete(workIndex)
+    let batch: (typeof workIndex.$inferInsert)[] = []
+    for (const work of workRows) {
+      batch.push({
+        work_id: work.id,
+        title: work.title,
+        record_count: recordCountsMap.get(work.id) ?? 0,
+        rank: 0,
+        blacklisted: work.blacklisted,
+        verified: work.metadata != null,
+      })
       if (batch.length >= 1024) {
-        await db.save(batch)
+        await rdb.insert(workIndex).values(batch)
         batch = []
       }
     }
     if (batch.length > 0) {
-      await db.save(batch)
+      await rdb.insert(workIndex).values(batch)
     }
   })
 }

@@ -8,8 +8,8 @@ import * as cuid from "cuid";
 import { getAnnMetadata } from "./ann";
 import * as cheerio from 'cheerio';
 const $ = cheerio.load('');
-import { db } from 'src/database';
-import { Work } from 'src/entities/work.entity';
+import type { WorkRow } from 'src/db/schema';
+import { saveWork } from 'src/services/work';
 
 const storage = new Storage()
 const mediaStorageUrl = new URL(process.env.ANIMETA_MEDIA_STORAGE_URL!)
@@ -102,7 +102,7 @@ export async function upload(source: string, path: string) {
 }
 
 export async function crawlImage(
-  work: Work,
+  work: WorkRow,
   options: { source: 'ann', annId: string } | { source: 'url', url: string }
 ): Promise<void> {
   await tempy.file.task(async tempFile => {
@@ -115,7 +115,7 @@ export async function crawlImage(
           work.image_filename = `thumb/v2/${work.original_image_filename}`
           await upload(tempFile, work.original_image_filename)
           await upload(tempThumbFile, work.image_filename)
-          await db.save(work)
+          await saveWork(work)
           break;
         case 'url':
           await download(options.url, tempFile)
@@ -124,7 +124,7 @@ export async function crawlImage(
           work.image_filename = `thumb/${work.original_image_filename}`
           await upload(tempFile, work.original_image_filename)
           await upload(tempThumbFile, work.image_filename)
-          await db.save(work)
+          await saveWork(work)
           break;
       }
     }, {extension: 'jpg'})

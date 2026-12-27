@@ -14,6 +14,7 @@ import {
   uniqueIndex,
   varchar,
 } from "drizzle-orm/pg-core";
+import type { WorkMetadata } from "../schemas/work_metadata";
 
 export const users = pgTable(
   "auth_user",
@@ -67,7 +68,7 @@ export const works = pgTable(
     image_filename: varchar("image_filename", { length: 100 }),
     original_image_filename: varchar("original_image_filename", { length: 100 }),
     blacklisted: boolean("blacklisted").notNull(),
-    metadata: jsonb("metadata").$type<Record<string, unknown>>(),
+    metadata: jsonb("metadata").$type<WorkMetadata>(),
     image_center_y: doublePrecision("image_center_y").notNull(),
     first_period: varchar("first_period", { length: 6 }),
   },
@@ -281,3 +282,9 @@ export const schema = {
   titleMappings,
   works,
 };
+
+export type WorkRow = typeof works.$inferSelect;
+export type CompanyRow = typeof companies.$inferSelect;
+export type PersonRow = typeof persons.$inferSelect;
+export type WorkIndexRow = typeof workIndex.$inferSelect;
+export type TitleMappingRow = typeof titleMappings.$inferSelect;

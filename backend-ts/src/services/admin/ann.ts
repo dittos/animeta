@@ -1,12 +1,12 @@
-import { Work } from "src/entities/work.entity";
 import * as cheerio from 'cheerio';
 import got from 'got';
 import { LATEST_WORK_METADATA_VERSION, Schedule, WorkMetadata } from "src/schemas/work_metadata";
 import { Temporal } from '@js-temporal/polyfill'
-import { WorkStaff } from "src/entities/work_staff.entity";
-import { WorkCast } from "src/entities/work_cast.entity";
 import { applyWorkMetadata } from "src/services/work";
-import { db } from "src/database";
+import { rdb } from "src/db/tx";
+import { eq } from "drizzle-orm";
+import { workCast, workStaff } from "src/db/schema";
+import type { WorkRow } from "src/db/schema";
 import { getOrCreateCompany } from "./company";
 import { getOrCreatePerson } from "./person";
 
@@ -20,7 +20,7 @@ export async function getAnnMetadata(annId: string): Promise<GetAnnMetadataResul
   return doc('anime').first()
 }
 
-export async function importAnnMetadata(work: Work, anime: GetAnnMetadataResult): Promise<void> {
+export async function importAnnMetadata(work: WorkRow, anime: GetAnnMetadataResult): Promise<void> {
   const metadata: WorkMetadata = work.metadata ?? {version: LATEST_WORK_METADATA_VERSION}
   const durationMinutes = metadata.durationMinutes ?? getDurationMinutes(anime)
   const schedules = { ...getSchedules(anime), ...metadata.schedules }
@@ -38,11 +38,13 @@ export async function importAnnMetadata(work: Work, anime: GetAnnMetadataResult)
     studios,
   })
 
-  const staffsByGid = new Map((await db.find(WorkStaff, {where: {work_id: work.id}}))
+  const existingStaffs = await rdb.select().from(workStaff).where(eq(workStaff.work_id, work.id))
+  const staffsByGid = new Map(existingStaffs
     .map(it => [(it.metadata as any)?.annGid, it]))
-  const castsByGid = new Map((await db.find(WorkCast, {where: {work_id: work.id}}))
+  const existingCasts = await rdb.select().from(workCast).where(eq(workCast.work_id, work.id))
+  const castsByGid = new Map(existingCasts
     .map(it => [(it.metadata as any)?.annGid, it]))
-  const staffs = await Promise.all(anime.find('staff').toArray().map(async (staffEl, index) => {
+  const staffRows = await Promise.all(anime.find('staff').toArray().map(async (staffEl, index) => {
     const $staffEl = $(staffEl)
     const personEl = $staffEl.find('person').first()
     const name = personEl.text().trim()
@@ -52,20 +54,22 @@ export async function importAnnMetadata(work: Work, anime: GetAnnMetadataResult)
       Number(personEl.attr('id'))
     )
     const gid = $staffEl.attr('gid')
-    let staff = staffsByGid.get(gid)
-    if (staff) return staff
-    staff = new WorkStaff()
-    staff.work_id = work.id
-    staff.task = $staffEl.find('task').first().text()
-    staff.position = index
-    staff.person = person
-    staff.metadata = {annGid: gid}
-    return staff
+    if (staffsByGid.has(gid)) return null
+    return {
+      work_id: work.id,
+      task: $staffEl.find('task').first().text(),
+      position: index,
+      person_id: person.id,
+      metadata: {annGid: gid},
+    }
   }))
-  await db.save(staffs)
+  const staffs = staffRows.filter((it): it is NonNullable<typeof it> => it != null)
+  if (staffs.length > 0) {
+    await rdb.insert(workStaff).values(staffs)
+  }
 
   if (!anime.find('cast').toArray().every(it => it.attribs['lang'])) throw new Error()
-  const casts = await Promise.all(anime.find('cast[lang="JA"]').toArray().map(async (castEl, index) => {
+  const castRows = await Promise.all(anime.find('cast[lang="JA"]').toArray().map(async (castEl, index) => {
     const $castEl = $(castEl)
     const personEl = $castEl.find('person').first()
     const name = personEl.text().trim()
@@ -75,17 +79,19 @@ export async function importAnnMetadata(work: Work, anime: GetAnnMetadataResult)
       Number(personEl.attr('id'))
     )
     const gid = $castEl.attr('gid')
-    let cast = castsByGid.get(gid)
-    if (cast) return cast
-    cast = new WorkCast()
-    cast.work_id = work.id
-    cast.role = $castEl.find('role').first().text()
-    cast.position = index
-    cast.actor = person
-    cast.metadata = {annGid: gid}
-    return cast
+    if (castsByGid.has(gid)) return null
+    return {
+      work_id: work.id,
+      role: $castEl.find('role').first().text(),
+      position: index,
+      actor_id: person.id,
+      metadata: {annGid: gid},
+    }
   }))
-  await db.save(casts)
+  const casts = castRows.filter((it): it is NonNullable<typeof it> => it != null)
+  if (casts.length > 0) {
+    await rdb.insert(workCast).values(casts)
+  }
 }
 
 async function getStudios(anime: cheerio.Cheerio<any>): Promise<string[] | null> {
