@@ -28,7 +28,7 @@ export async function getCategoryOrFail(id: number): Promise<CategoryRow> {
   return category
 }
 
-export async function createCategory(user: Pick<UserRow, 'id'>, {
+export async function createCategory(user: UserRow, {
   name
 }: {
   name: string;
@@ -61,7 +61,7 @@ export async function renameCategory(category: CategoryRow, name: string) {
   await rdb.update(recordCategories).set({ name: category.name }).where(eq(recordCategories.id, category.id))
 }
 
-export async function updateCategoryOrder(user: Pick<UserRow, 'id'>, categoryIds: number[]) {
+export async function updateCategoryOrder(user: UserRow, categoryIds: number[]) {
   const categories = await rdb.select().from(recordCategories)
     .where(eq(recordCategories.user_id, user.id))
   const categoryMap = new Map(categories.map(it => [it.id, it]))
@@ -78,7 +78,7 @@ export async function updateCategoryOrder(user: Pick<UserRow, 'id'>, categoryIds
   return result
 }
 
-export async function deleteCategory(category: Pick<CategoryRow, 'id'>) {
+export async function deleteCategory(category: CategoryRow) {
   await rdb.update(records).set({ category_id: null }).where(eq(records.category_id, category.id))
   await rdb.delete(recordCategories).where(eq(recordCategories.id, category.id))
 }

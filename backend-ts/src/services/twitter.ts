@@ -14,7 +14,7 @@ export async function getOAuthRequestToken(): Promise<OAuthRequestToken> {
   return api.getOAuthRequestToken()
 }
 
-export async function finishOAuthAuthorization(user: Pick<UserRow, 'id'>, token: string, tokenSecret: string, oauthVerifier: string): Promise<void> {
+export async function finishOAuthAuthorization(user: UserRow, token: string, tokenSecret: string, oauthVerifier: string): Promise<void> {
   const accessToken = await api.getOAuthAccessToken(token, tokenSecret, oauthVerifier)
   await rdb.insert(twitterSettings).values({
     user_id: user.id,
@@ -23,7 +23,7 @@ export async function finishOAuthAuthorization(user: Pick<UserRow, 'id'>, token:
   })
 }
 
-export async function removeOAuthAuthorization(user: Pick<UserRow, 'id'>) {
+export async function removeOAuthAuthorization(user: UserRow) {
   const [setting] = await rdb.select().from(twitterSettings)
     .where(eq(twitterSettings.user_id, user.id))
     .limit(1)
@@ -32,7 +32,7 @@ export async function removeOAuthAuthorization(user: Pick<UserRow, 'id'>) {
   }
 }
 
-export async function updateStatus(user: Pick<UserRow, 'id'>, body: string): Promise<boolean> {
+export async function updateStatus(user: UserRow, body: string): Promise<boolean> {
   const [setting] = await rdb.select().from(twitterSettings)
     .where(eq(twitterSettings.user_id, user.id))
     .limit(1)

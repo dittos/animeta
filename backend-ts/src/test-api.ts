@@ -46,7 +46,7 @@ function requireTestToken(request: FastifyRequest, reply: FastifyReply, done: (e
   done();
 }
 
-function userDto(user: Pick<UserRow, 'id' | 'username' | 'date_joined'>) {
+function userDto(user: UserRow) {
   return {
     id: user.id.toString(),
     username: user.username,
@@ -55,21 +55,21 @@ function userDto(user: Pick<UserRow, 'id' | 'username' | 'date_joined'>) {
   };
 }
 
-function workDto(work: Pick<WorkRow, 'id' | 'title'>) {
+function workDto(work: WorkRow) {
   return {
     id: work.id.toString(),
     title: work.title,
   };
 }
 
-function categoryDto(category: Pick<CategoryRow, 'id' | 'name'>) {
+function categoryDto(category: CategoryRow) {
   return {
     id: category.id.toString(),
     name: category.name,
   };
 }
 
-function recordDto(record: Pick<RecordRow, 'id' | 'title' | 'work_id' | 'status' | 'status_type'>) {
+function recordDto(record: RecordRow) {
   return {
     id: record.id.toString(),
     title: record.title,
@@ -79,7 +79,7 @@ function recordDto(record: Pick<RecordRow, 'id' | 'title' | 'work_id' | 'status'
   };
 }
 
-function historyDto(history: Pick<HistoryRow, 'id' | 'status' | 'status_type' | 'updated_at'>) {
+function historyDto(history: HistoryRow) {
   return {
     id: history.id.toString(),
     status: history.status,

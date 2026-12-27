@@ -18,7 +18,7 @@ const PERSISTENT_SESSION_EXPIRY = Temporal.Duration.from({ days: 30 })
 
 const secretKey = getSessionSecretKey()
 
-export async function checkPassword(user: Pick<UserRow, 'id' | 'password'>, password: string): Promise<boolean> {
+export async function checkPassword(user: UserRow, password: string): Promise<boolean> {
   switch (await _checkPassword(password, user.password)) {
     case CheckPasswordResult.INCORRECT:
       return false
@@ -34,7 +34,7 @@ export async function setPassword(user: { password: string }, newPassword: strin
   user.password = await makePassword(newPassword, null)
 }
 
-export async function changePassword(user: Pick<UserRow, 'id' | 'password'>, newPassword: string) {
+export async function changePassword(user: UserRow, newPassword: string) {
   await setPassword(user, newPassword)
   await rdb.update(users).set({ password: user.password }).where(eq(users.id, user.id))
 }
@@ -47,7 +47,7 @@ export async function authenticate(username: string, password: string): Promise<
   return null
 }
 
-export function createSession(user: Pick<UserRow, 'id'>, persistent: boolean): {
+export function createSession(user: UserRow, persistent: boolean): {
   sessionKey: string;
   expiry: Temporal.Duration | null;
 } {

@@ -18,12 +18,12 @@ export async function serializeUser(user: UserRow, viewer: UserRow | null = null
   }
 }
 
-async function countUserRecords(user: Pick<UserRow, 'id'>): Promise<number> {
+async function countUserRecords(user: UserRow): Promise<number> {
   const [row] = await rdb.select({ count: count() }).from(records).where(eq(records.user_id, user.id))
   return row?.count ?? 0
 }
 
-async function countUserHistories(user: Pick<UserRow, 'id'>): Promise<number> {
+async function countUserHistories(user: UserRow): Promise<number> {
   const [row] = await rdb.select({ count: count() }).from(recordHistory).where(eq(recordHistory.user_id, user.id))
   return row?.count ?? 0
 }

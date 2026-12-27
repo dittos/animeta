@@ -41,7 +41,7 @@ export async function getTablePeriodItems(
   onlyAdded: boolean,
   username: string | null,
   withRecommendations: boolean,
-  currentUser: Pick<UserRow, 'id'> | null,
+  currentUser: UserRow | null,
 ): Promise<{
   title: string;
   work: WorkRow;
@@ -54,7 +54,7 @@ export async function getTablePeriodItems(
   const [userByName] = username
     ? await rdb.select().from(users).where(eq(users.username, username)).limit(1)
     : []
-  const user: Pick<UserRow, 'id'> | null = username ? (userByName ?? null) : currentUser
+  const user: UserRow | null = username ? (userByName ?? null) : currentUser
   if (!user) return workRows.map(work => ({ title: work.metadata?.title ?? work.title, work }))
   const records = await Promise.all(workRows.map(it => getRecordByUserAndWork(user, it)))
   const recordsByWorkId = new Map<number, RecordRow>(

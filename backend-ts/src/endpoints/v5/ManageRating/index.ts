@@ -15,7 +15,7 @@ export const ResultSchema = Type.Object({
   unratedRecordCount: Type.Number(),
 });
 
-async function getRatingSummaries(user: Pick<UserRow, 'id'>): Promise<RatingSummary[]> {
+async function getRatingSummaries(user: UserRow): Promise<RatingSummary[]> {
   const rows = await rdb.select({
     rating: records.rating,
     n: count(),

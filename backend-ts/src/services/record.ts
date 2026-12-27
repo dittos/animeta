@@ -37,7 +37,7 @@ export async function getRecordOrFail(id: number): Promise<RecordRow> {
   return record
 }
 
-export async function getRecordByUserAndWork(user: Pick<UserRow, 'id'>, work: Pick<WorkRow, 'id'>): Promise<RecordRow | null> {
+export async function getRecordByUserAndWork(user: UserRow, work: WorkRow): Promise<RecordRow | null> {
   return userAndWorkDataLoader.load({ userId: user.id, workId: work.id })
 }
 
@@ -54,7 +54,7 @@ function withRecord(history: HistoryRow, record: RecordRow): HistoryWithRecord {
   return { ...history, record }
 }
 
-export async function createRecord(user: Pick<UserRow, 'id'>, work: Pick<WorkRow, 'id'>, params: {
+export async function createRecord(user: UserRow, work: WorkRow, params: {
   title: string;
   categoryId: number | null;
   status: string;
@@ -160,7 +160,7 @@ function isValidRating(rating: number) {
   return [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].includes(rating)
 }
 
-export async function updateRecordWorkAndTitle(record: RecordRow, work: Pick<WorkRow, 'id'>, title: string) {
+export async function updateRecordWorkAndTitle(record: RecordRow, work: WorkRow, title: string) {
   if (record.work_id !== work.id) {
     const [existingRecord] = await rdb.select().from(records)
       .where(and(eq(records.user_id, record.user_id), eq(records.work_id, work.id)))
@@ -179,7 +179,7 @@ export async function updateRecordWorkAndTitle(record: RecordRow, work: Pick<Wor
   await rdb.update(recordHistory).set({ work_id: work.id }).where(eq(recordHistory.record_id, record.id))
 }
 
-export async function updateRecordCategory(record: RecordRow, category: Pick<CategoryRow, 'id'> | null): Promise<void> {
+export async function updateRecordCategory(record: RecordRow, category: CategoryRow | null): Promise<void> {
   record.category_id = category?.id ?? null
   await rdb.update(records).set({ category_id: record.category_id }).where(eq(records.id, record.id))
 }
@@ -192,12 +192,12 @@ export async function updateRecordRating(record: RecordRow, rating: number | nul
   await rdb.update(records).set({ rating }).where(eq(records.id, record.id))
 }
 
-export async function deleteRecord(record: Pick<RecordRow, 'id'>) {
+export async function deleteRecord(record: RecordRow) {
   await rdb.delete(recordHistory).where(eq(recordHistory.record_id, record.id))
   await rdb.delete(records).where(eq(records.id, record.id))
 }
 
-function getUnratedRecordFindCondition(user: Pick<UserRow, 'id'>) {
+function getUnratedRecordFindCondition(user: UserRow) {
   return [
     eq(records.user_id, user.id),
     isNull(records.rating),
@@ -205,7 +205,7 @@ function getUnratedRecordFindCondition(user: Pick<UserRow, 'id'>) {
   ]
 }
 
-export async function getUnratedRecords(user: Pick<UserRow, 'id'>, count: number, maxId: number | null): Promise<RecordRow[]> {
+export async function getUnratedRecords(user: UserRow, count: number, maxId: number | null): Promise<RecordRow[]> {
   const conditions = getUnratedRecordFindCondition(user)
   if (maxId) conditions.push(lte(records.id, maxId))
   return await rdb.select().from(records)
@@ -214,14 +214,14 @@ export async function getUnratedRecords(user: Pick<UserRow, 'id'>, count: number
     .limit(count)
 }
 
-export async function getUnratedRecordCount(user: Pick<UserRow, 'id'>): Promise<number> {
+export async function getUnratedRecordCount(user: UserRow): Promise<number> {
   const [row] = await rdb.select({ count: count() }).from(records)
     .where(and(...getUnratedRecordFindCondition(user)))
   return row?.count ?? 0
 }
 
 // 이게 여기있는게 맞나...
-export async function getUserRecords(user: Pick<UserRow, 'id'>, {
+export async function getUserRecords(user: UserRow, {
   statusType,
   categoryId,
   orderBy,

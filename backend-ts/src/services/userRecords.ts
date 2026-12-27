@@ -20,7 +20,7 @@ type CountGroupRow = {
 }
 
 export async function countRecordsForFilter(
-  user: Pick<UserRow, 'id'>,
+  user: UserRow,
   {
     statusType,
     categoryId,

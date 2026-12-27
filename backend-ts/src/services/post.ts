@@ -12,7 +12,7 @@ export async function getPost(id: number): Promise<HistoryRow | undefined> {
 }
 
 // 이게 여기있는게 맞나...
-export async function getWorkPosts(work: Pick<WorkRow, 'id'>, { beforeId, count, episode }: {
+export async function getWorkPosts(work: WorkRow, { beforeId, count, episode }: {
   beforeId?: number | null;
   count?: number | null;
   episode?: number | null;
@@ -35,7 +35,7 @@ export async function getWorkPosts(work: Pick<WorkRow, 'id'>, { beforeId, count,
 }
 
 // 이게 여기있는게 맞나...
-export async function getUserPosts(user: Pick<UserRow, 'id'>, { beforeId, count }: {
+export async function getUserPosts(user: UserRow, { beforeId, count }: {
   beforeId?: number | null;
   count?: number | null;
 }) {
@@ -53,7 +53,7 @@ export async function getUserPosts(user: Pick<UserRow, 'id'>, { beforeId, count 
 }
 
 // 이게 여기있는게 맞나...
-export async function getRecordPosts(record: Pick<RecordRow, 'id'>, { beforeId, count }: {
+export async function getRecordPosts(record: RecordRow, { beforeId, count }: {
   beforeId?: number | null;
   count?: number | null;
 }) {

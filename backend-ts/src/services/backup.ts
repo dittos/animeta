@@ -16,7 +16,7 @@ if (backupStorageUrl.protocol !== 'gs:')
 const backupStorageBucket = storage.bucket(backupStorageUrl.hostname)
 const backupStorageBasePath = normalizeBasePath(backupStorageUrl.pathname)
 
-export async function createBackup(user: Pick<UserRow, 'id' | 'username'>): Promise<string> {
+export async function createBackup(user: UserRow): Promise<string> {
   return await tempy.file.task(async tempFile => {
     await pipeline(
       userHistoryCsvRows(user),
@@ -58,7 +58,7 @@ function normalizeBasePath(basePath: string): string {
     return basePath
 }
 
-async function* userHistoryCsvRows(user: Pick<UserRow, 'id'>) {
+async function* userHistoryCsvRows(user: UserRow) {
   const batchSize = 1024
   let lastId = 0
   while (true) {

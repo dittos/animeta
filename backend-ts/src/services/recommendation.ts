@@ -87,7 +87,7 @@ const cache = caching({
   ttl: 60 * 60,
 })
 
-export async function createRecommendationContext(workIds: number[], user: Pick<UserRow, 'id'>): Promise<RecommendationContext> {
+export async function createRecommendationContext(workIds: number[], user: UserRow): Promise<RecommendationContext> {
   const relatedStaffs = new Map<number, RelatedStaffRow[]>()
   if (workIds.length > 0) {
     const s = alias(workStaff, 's')

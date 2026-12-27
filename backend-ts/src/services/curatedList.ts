@@ -39,7 +39,7 @@ export function getCuratedList(id: string): CuratedListMetadata | null {
   return getAllCuratedLists().find(it => it.id === id) ?? null
 }
 
-export async function getCuratedListWorks(metadata: CuratedListMetadata, currentUser: Pick<UserRow, 'id'> | null): Promise<{ notAddedWorks: WorkRow[]; totalCount: number; }> {
+export async function getCuratedListWorks(metadata: CuratedListMetadata, currentUser: UserRow | null): Promise<{ notAddedWorks: WorkRow[]; totalCount: number; }> {
   const allWorks = await getAllWorks(metadata);
   const records = currentUser ? await Promise.all(allWorks.map(work => getRecordByUserAndWork(currentUser, work))) : [];
   const notAddedWorks = allWorks.filter((work, index) => !records[index]);
