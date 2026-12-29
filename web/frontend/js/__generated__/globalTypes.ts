@@ -1,28 +1,25 @@
 export type Maybe<T> = T | null;
 export type InputMaybe<T> = Maybe<T>;
-export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
-export type MakeOptional<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]?: Maybe<T[SubKey]> };
-export type MakeMaybe<T, K extends keyof T> = Omit<T, K> & { [SubKey in K]: Maybe<T[SubKey]> };
 /** All built-in and custom scalars, mapped to their actual values */
 export type Scalars = {
-  ID: string;
-  String: string;
-  Boolean: boolean;
-  Int: number;
-  Float: number;
-  GraphQLTimestamp: any;
+  ID: { input: string; output: string; }
+  String: { input: string; output: string; }
+  Boolean: { input: boolean; output: boolean; }
+  Int: { input: number; output: number; }
+  Float: { input: number; output: number; }
+  GraphQLTimestamp: { input: any; output: any; }
 };
 
 export type Category = Node & {
   __typename?: 'Category';
-  databaseId: Scalars['String'];
-  id: Scalars['ID'];
-  name: Scalars['String'];
+  databaseId: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
   user: Maybe<User>;
 };
 
 export type CreateCategoryInput = {
-  name: Scalars['String'];
+  name: Scalars['String']['input'];
 };
 
 export type CreateCategoryResult = {
@@ -31,12 +28,12 @@ export type CreateCategoryResult = {
 };
 
 export type CreatePostInput = {
-  comment: Scalars['String'];
-  containsSpoiler: InputMaybe<Scalars['Boolean']>;
-  publishTwitter: InputMaybe<Scalars['Boolean']>;
-  rating: InputMaybe<Scalars['Float']>;
-  recordId: Scalars['ID'];
-  status: Scalars['String'];
+  comment: Scalars['String']['input'];
+  containsSpoiler: InputMaybe<Scalars['Boolean']['input']>;
+  publishTwitter: InputMaybe<Scalars['Boolean']['input']>;
+  rating: InputMaybe<Scalars['Float']['input']>;
+  recordId: Scalars['ID']['input'];
+  status: Scalars['String']['input'];
   statusType: StatusType;
 };
 
@@ -46,13 +43,13 @@ export type CreatePostResult = {
 };
 
 export type CreateRecordInput = {
-  categoryId: InputMaybe<Scalars['ID']>;
-  comment: Scalars['String'];
-  publishTwitter: InputMaybe<Scalars['Boolean']>;
-  rating: InputMaybe<Scalars['Float']>;
-  status: Scalars['String'];
+  categoryId: InputMaybe<Scalars['ID']['input']>;
+  comment: Scalars['String']['input'];
+  publishTwitter: InputMaybe<Scalars['Boolean']['input']>;
+  rating: InputMaybe<Scalars['Float']['input']>;
+  status: Scalars['String']['input'];
   statusType: StatusType;
-  title: Scalars['String'];
+  title: Scalars['String']['input'];
 };
 
 export type CreateRecordResult = {
@@ -63,8 +60,8 @@ export type CreateRecordResult = {
 
 export type Credit = {
   __typename?: 'Credit';
-  name: Maybe<Scalars['String']>;
-  personId: Scalars['ID'];
+  name: Maybe<Scalars['String']['output']>;
+  personId: Scalars['ID']['output'];
   type: Maybe<CreditType>;
 };
 
@@ -80,15 +77,15 @@ export const enum CreditType {
 
 export type CuratedList = {
   __typename?: 'CuratedList';
-  id: Scalars['ID'];
-  name: Maybe<Scalars['String']>;
+  id: Scalars['ID']['output'];
+  name: Maybe<Scalars['String']['output']>;
   works: Maybe<CuratedListWorkConnection>;
 };
 
 export type CuratedListWorkConnection = {
   __typename?: 'CuratedListWorkConnection';
   edges: Maybe<Array<Maybe<CuratedListWorkEdge>>>;
-  totalCount: Maybe<Scalars['Int']>;
+  totalCount: Maybe<Scalars['Int']['output']>;
 };
 
 export type CuratedListWorkEdge = {
@@ -103,46 +100,46 @@ export const enum DatePrecision {
 };
 
 export type DeleteCategoryInput = {
-  categoryId: Scalars['ID'];
+  categoryId: Scalars['ID']['input'];
 };
 
 export type DeleteCategoryResult = {
   __typename?: 'DeleteCategoryResult';
-  deleted: Scalars['Boolean'];
+  deleted: Scalars['Boolean']['output'];
   user: Maybe<User>;
 };
 
 export type DeletePostInput = {
-  postId: Scalars['ID'];
+  postId: Scalars['ID']['input'];
 };
 
 export type DeletePostResult = {
   __typename?: 'DeletePostResult';
-  deleted: Scalars['Boolean'];
+  deleted: Scalars['Boolean']['output'];
   record: Maybe<Record>;
 };
 
 export type DeleteRecordInput = {
-  recordId: Scalars['ID'];
+  recordId: Scalars['ID']['input'];
 };
 
 export type DeleteRecordResult = {
   __typename?: 'DeleteRecordResult';
-  deleted: Scalars['Boolean'];
+  deleted: Scalars['Boolean']['output'];
   user: Maybe<User>;
 };
 
 export type Episode = {
   __typename?: 'Episode';
-  number: Scalars['Int'];
-  postCount: Maybe<Scalars['Int']>;
-  suspendedUserCount: Maybe<Scalars['Int']>;
-  userCount: Maybe<Scalars['Int']>;
+  number: Scalars['Int']['output'];
+  postCount: Maybe<Scalars['Int']['output']>;
+  suspendedUserCount: Maybe<Scalars['Int']['output']>;
+  userCount: Maybe<Scalars['Int']['output']>;
 };
 
 export type Mutation = {
   __typename?: 'Mutation';
-  _empty: Maybe<Scalars['Boolean']>;
+  _empty: Maybe<Scalars['Boolean']['output']>;
   createCategory: CreateCategoryResult;
   createPost: CreatePostResult;
   createRecord: CreateRecordResult;
@@ -212,28 +209,28 @@ export type MutationUpdateRecordTitleArgs = {
 };
 
 export type Node = {
-  id: Scalars['ID'];
+  id: Scalars['ID']['output'];
 };
 
 export type Post = Node & {
   __typename?: 'Post';
-  comment: Maybe<Scalars['String']>;
-  containsSpoiler: Maybe<Scalars['Boolean']>;
-  databaseId: Scalars['String'];
+  comment: Maybe<Scalars['String']['output']>;
+  containsSpoiler: Maybe<Scalars['Boolean']['output']>;
+  databaseId: Scalars['String']['output'];
   episode: Maybe<Episode>;
-  id: Scalars['ID'];
-  rating: Maybe<Scalars['Float']>;
+  id: Scalars['ID']['output'];
+  rating: Maybe<Scalars['Float']['output']>;
   record: Maybe<Record>;
-  status: Maybe<Scalars['String']>;
+  status: Maybe<Scalars['String']['output']>;
   statusType: Maybe<StatusType>;
-  updatedAt: Maybe<Scalars['GraphQLTimestamp']>;
+  updatedAt: Maybe<Scalars['GraphQLTimestamp']['output']>;
   user: Maybe<User>;
   work: Maybe<Work>;
 };
 
 export type PostConnection = {
   __typename?: 'PostConnection';
-  hasMore: Scalars['Boolean'];
+  hasMore: Scalars['Boolean']['output'];
   nodes: Array<Post>;
 };
 
@@ -259,58 +256,58 @@ export type Query = {
 
 
 export type QueryCuratedListArgs = {
-  id: Scalars['ID'];
+  id: Scalars['ID']['input'];
 };
 
 
 export type QueryPostArgs = {
-  id: Scalars['ID'];
+  id: Scalars['ID']['input'];
 };
 
 
 export type QueryRecordArgs = {
-  id: Scalars['ID'];
+  id: Scalars['ID']['input'];
 };
 
 
 export type QuerySearchWorksArgs = {
-  query: Scalars['String'];
+  query: Scalars['String']['input'];
 };
 
 
 export type QueryTablePeriodArgs = {
-  period: Scalars['String'];
+  period: Scalars['String']['input'];
 };
 
 
 export type QueryTimelineArgs = {
-  beforeId: InputMaybe<Scalars['ID']>;
-  count: InputMaybe<Scalars['Int']>;
+  beforeId: InputMaybe<Scalars['ID']['input']>;
+  count: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type QueryUserArgs = {
-  id: Scalars['ID'];
+  id: Scalars['ID']['input'];
 };
 
 
 export type QueryUserByNameArgs = {
-  name: Scalars['String'];
+  name: Scalars['String']['input'];
 };
 
 
 export type QueryWeeklyWorksChartArgs = {
-  limit: Scalars['Int'];
+  limit: Scalars['Int']['input'];
 };
 
 
 export type QueryWorkArgs = {
-  id: Scalars['ID'];
+  id: Scalars['ID']['input'];
 };
 
 
 export type QueryWorkByTitleArgs = {
-  title: Scalars['String'];
+  title: Scalars['String']['input'];
 };
 
 export type Recommendation = RecommendationByCredit;
@@ -319,29 +316,29 @@ export type RecommendationByCredit = {
   __typename?: 'RecommendationByCredit';
   credit: Maybe<Credit>;
   related: Maybe<Array<WorkCredit>>;
-  score: Maybe<Scalars['Int']>;
+  score: Maybe<Scalars['Int']['output']>;
 };
 
 export type Record = Node & {
   __typename?: 'Record';
   category: Maybe<Category>;
-  databaseId: Scalars['String'];
-  hasNewerEpisode: Maybe<Scalars['Boolean']>;
-  id: Scalars['ID'];
+  databaseId: Scalars['String']['output'];
+  hasNewerEpisode: Maybe<Scalars['Boolean']['output']>;
+  id: Scalars['ID']['output'];
   posts: PostConnection;
-  rating: Maybe<Scalars['Float']>;
-  status: Maybe<Scalars['String']>;
+  rating: Maybe<Scalars['Float']['output']>;
+  status: Maybe<Scalars['String']['output']>;
   statusType: Maybe<StatusType>;
-  title: Maybe<Scalars['String']>;
-  updatedAt: Maybe<Scalars['GraphQLTimestamp']>;
+  title: Maybe<Scalars['String']['output']>;
+  updatedAt: Maybe<Scalars['GraphQLTimestamp']['output']>;
   user: Maybe<User>;
   work: Maybe<Work>;
 };
 
 
 export type RecordPostsArgs = {
-  beforeId: InputMaybe<Scalars['ID']>;
-  count: InputMaybe<Scalars['Int']>;
+  beforeId: InputMaybe<Scalars['ID']['input']>;
+  count: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type RecordConnection = {
@@ -351,22 +348,22 @@ export type RecordConnection = {
 
 export type RecordFilter = {
   __typename?: 'RecordFilter';
-  allCount: Scalars['Int'];
+  allCount: Scalars['Int']['output'];
   items: Array<RecordFilterItem>;
 };
 
 export type RecordFilterItem = {
   __typename?: 'RecordFilterItem';
-  count: Scalars['Int'];
-  key: Scalars['String'];
+  count: Scalars['Int']['output'];
+  key: Scalars['String']['output'];
 };
 
 export type RecordFilters = {
   __typename?: 'RecordFilters';
   categoryId: RecordFilter;
-  filteredCount: Scalars['Int'];
+  filteredCount: Scalars['Int']['output'];
   statusType: RecordFilter;
-  totalCount: Scalars['Int'];
+  totalCount: Scalars['Int']['output'];
 };
 
 export const enum RecordOrder {
@@ -376,8 +373,8 @@ export const enum RecordOrder {
 };
 
 export type RenameCategoryInput = {
-  categoryId: Scalars['ID'];
-  name: Scalars['String'];
+  categoryId: Scalars['ID']['input'];
+  name: Scalars['String']['input'];
 };
 
 export type RenameCategoryResult = {
@@ -393,7 +390,7 @@ export type SearchWorksResult = {
 export type SearchWorksResultEdge = {
   __typename?: 'SearchWorksResultEdge';
   node: Work;
-  recordCount: Maybe<Scalars['Int']>;
+  recordCount: Maybe<Scalars['Int']['output']>;
 };
 
 export const enum SourceType {
@@ -415,39 +412,39 @@ export const enum StatusType {
 
 export type TablePeriod = {
   __typename?: 'TablePeriod';
-  isCurrent: Scalars['Boolean'];
-  isRecommendationEnabled: Scalars['Boolean'];
+  isCurrent: Scalars['Boolean']['output'];
+  isRecommendationEnabled: Scalars['Boolean']['output'];
   items: Array<TablePeriodItem>;
-  month: Scalars['Int'];
-  period: Scalars['String'];
-  year: Scalars['Int'];
+  month: Scalars['Int']['output'];
+  period: Scalars['String']['output'];
+  year: Scalars['Int']['output'];
 };
 
 
 export type TablePeriodItemsArgs = {
-  onlyAdded?: InputMaybe<Scalars['Boolean']>;
-  username: InputMaybe<Scalars['String']>;
-  withRecommendations?: InputMaybe<Scalars['Boolean']>;
+  onlyAdded?: InputMaybe<Scalars['Boolean']['input']>;
+  username: InputMaybe<Scalars['String']['input']>;
+  withRecommendations?: InputMaybe<Scalars['Boolean']['input']>;
 };
 
 export type TablePeriodItem = {
   __typename?: 'TablePeriodItem';
-  recommendationScore: Maybe<Scalars['Int']>;
+  recommendationScore: Maybe<Scalars['Int']['output']>;
   recommendations: Maybe<Array<Recommendation>>;
   record: Maybe<Record>;
-  title: Scalars['String'];
+  title: Scalars['String']['output'];
   work: Work;
 };
 
 export type TablePeriodNotice = {
   __typename?: 'TablePeriodNotice';
-  content: Scalars['String'];
-  id: Scalars['String'];
-  showUntil: Maybe<Scalars['GraphQLTimestamp']>;
+  content: Scalars['String']['output'];
+  id: Scalars['String']['output'];
+  showUntil: Maybe<Scalars['GraphQLTimestamp']['output']>;
 };
 
 export type UpdateCategoryOrderInput = {
-  categoryIds: Array<Scalars['ID']>;
+  categoryIds: Array<Scalars['ID']['input']>;
 };
 
 export type UpdateCategoryOrderResult = {
@@ -456,8 +453,8 @@ export type UpdateCategoryOrderResult = {
 };
 
 export type UpdateRecordCategoryIdInput = {
-  categoryId: InputMaybe<Scalars['ID']>;
-  recordId: Scalars['ID'];
+  categoryId: InputMaybe<Scalars['ID']['input']>;
+  recordId: Scalars['ID']['input'];
 };
 
 export type UpdateRecordCategoryIdResult = {
@@ -466,8 +463,8 @@ export type UpdateRecordCategoryIdResult = {
 };
 
 export type UpdateRecordRatingInput = {
-  rating: InputMaybe<Scalars['Float']>;
-  recordId: Scalars['ID'];
+  rating: InputMaybe<Scalars['Float']['input']>;
+  recordId: Scalars['ID']['input'];
 };
 
 export type UpdateRecordRatingResult = {
@@ -476,8 +473,8 @@ export type UpdateRecordRatingResult = {
 };
 
 export type UpdateRecordTitleInput = {
-  recordId: Scalars['ID'];
-  title: Scalars['String'];
+  recordId: Scalars['ID']['input'];
+  title: Scalars['String']['input'];
 };
 
 export type UpdateRecordTitleResult = {
@@ -488,97 +485,97 @@ export type UpdateRecordTitleResult = {
 export type User = Node & {
   __typename?: 'User';
   categories: Array<Category>;
-  databaseId: Scalars['String'];
-  id: Scalars['ID'];
-  isCurrentUser: Scalars['Boolean'];
-  isTwitterConnected: Maybe<Scalars['Boolean']>;
-  joinedAt: Maybe<Scalars['GraphQLTimestamp']>;
-  name: Maybe<Scalars['String']>;
-  postCount: Maybe<Scalars['Int']>;
+  databaseId: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  isCurrentUser: Scalars['Boolean']['output'];
+  isTwitterConnected: Maybe<Scalars['Boolean']['output']>;
+  joinedAt: Maybe<Scalars['GraphQLTimestamp']['output']>;
+  name: Maybe<Scalars['String']['output']>;
+  postCount: Maybe<Scalars['Int']['output']>;
   posts: PostConnection;
-  recordCount: Maybe<Scalars['Int']>;
+  recordCount: Maybe<Scalars['Int']['output']>;
   recordFilters: RecordFilters;
   records: RecordConnection;
 };
 
 
 export type UserPostsArgs = {
-  beforeId: InputMaybe<Scalars['ID']>;
-  count: InputMaybe<Scalars['Int']>;
+  beforeId: InputMaybe<Scalars['ID']['input']>;
+  count: InputMaybe<Scalars['Int']['input']>;
 };
 
 
 export type UserRecordFiltersArgs = {
-  categoryId: InputMaybe<Scalars['ID']>;
+  categoryId: InputMaybe<Scalars['ID']['input']>;
   statusType: InputMaybe<StatusType>;
 };
 
 
 export type UserRecordsArgs = {
-  categoryId: InputMaybe<Scalars['ID']>;
-  first: InputMaybe<Scalars['Int']>;
+  categoryId: InputMaybe<Scalars['ID']['input']>;
+  first: InputMaybe<Scalars['Int']['input']>;
   orderBy: InputMaybe<RecordOrder>;
   statusType: InputMaybe<StatusType>;
 };
 
 export type Work = Node & {
   __typename?: 'Work';
-  databaseId: Scalars['String'];
+  databaseId: Scalars['String']['output'];
   episode: Maybe<Episode>;
   episodes: Maybe<Array<Episode>>;
-  id: Scalars['ID'];
-  imageUrl: Maybe<Scalars['String']>;
+  id: Scalars['ID']['output'];
+  imageUrl: Maybe<Scalars['String']['output']>;
   metadata: Maybe<WorkMetadata>;
   posts: PostConnection;
   record: Maybe<Record>;
-  recordCount: Maybe<Scalars['Int']>;
-  title: Maybe<Scalars['String']>;
+  recordCount: Maybe<Scalars['Int']['output']>;
+  title: Maybe<Scalars['String']['output']>;
 };
 
 
 export type WorkEpisodeArgs = {
-  episode: Scalars['Int'];
+  episode: Scalars['Int']['input'];
 };
 
 
 export type WorkPostsArgs = {
-  beforeId: InputMaybe<Scalars['ID']>;
-  count: InputMaybe<Scalars['Int']>;
-  episode: InputMaybe<Scalars['Int']>;
+  beforeId: InputMaybe<Scalars['ID']['input']>;
+  count: InputMaybe<Scalars['Int']['input']>;
+  episode: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type WorkCredit = {
   __typename?: 'WorkCredit';
   type: Maybe<CreditType>;
-  workId: Scalars['ID'];
-  workTitle: Scalars['String'];
+  workId: Scalars['ID']['output'];
+  workTitle: Scalars['String']['output'];
 };
 
 export type WorkMetadata = {
   __typename?: 'WorkMetadata';
-  annUrl: Maybe<Scalars['String']>;
-  durationMinutes: Maybe<Scalars['Int']>;
-  namuwikiUrl: Maybe<Scalars['String']>;
-  periods: Maybe<Array<Scalars['String']>>;
+  annUrl: Maybe<Scalars['String']['output']>;
+  durationMinutes: Maybe<Scalars['Int']['output']>;
+  namuwikiUrl: Maybe<Scalars['String']['output']>;
+  periods: Maybe<Array<Scalars['String']['output']>>;
   schedules: Maybe<Array<WorkSchedule>>;
   source: Maybe<SourceType>;
-  studioNames: Maybe<Array<Scalars['String']>>;
-  translatedJaWikipediaUrl: Maybe<Scalars['String']>;
-  websiteUrl: Maybe<Scalars['String']>;
+  studioNames: Maybe<Array<Scalars['String']['output']>>;
+  translatedJaWikipediaUrl: Maybe<Scalars['String']['output']>;
+  websiteUrl: Maybe<Scalars['String']['output']>;
 };
 
 export type WorkSchedule = {
   __typename?: 'WorkSchedule';
-  broadcasts: Maybe<Array<Scalars['String']>>;
-  country: Scalars['String'];
-  date: Maybe<Scalars['GraphQLTimestamp']>;
+  broadcasts: Maybe<Array<Scalars['String']['output']>>;
+  country: Scalars['String']['output'];
+  date: Maybe<Scalars['GraphQLTimestamp']['output']>;
   datePrecision: Maybe<DatePrecision>;
 };
 
 export type WorksChartItem = {
   __typename?: 'WorksChartItem';
-  diff: Maybe<Scalars['Int']>;
-  rank: Scalars['Int'];
-  sign: Maybe<Scalars['Int']>;
+  diff: Maybe<Scalars['Int']['output']>;
+  rank: Scalars['Int']['output'];
+  sign: Maybe<Scalars['Int']['output']>;
   work: Work;
 };

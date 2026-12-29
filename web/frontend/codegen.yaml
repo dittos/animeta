@@ -7,6 +7,8 @@ generates:
     config:
       constEnums: true
       avoidOptionals: true
+      scalars:
+        GraphQLTimestamp: any
   ./js:
     preset: near-operation-file
     presetConfig:
@@ -16,6 +18,8 @@ generates:
     config:
       dedupeFragments: true
       avoidOptionals: true
+      scalars:
+        GraphQLTimestamp: any
     plugins:
       - typescript-operations
       - typed-document-node

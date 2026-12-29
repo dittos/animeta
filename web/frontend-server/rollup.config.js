@@ -28,6 +28,7 @@ export default [
     output: {
       file: 'dist/bundle.js',
       format: 'cjs',
+      inlineDynamicImports: true,
     },
     ...commonOptions,
   },
@@ -36,6 +37,7 @@ export default [
     output: {
       file: 'dist/bundle-lambda.js',
       format: 'cjs',
+      inlineDynamicImports: true,
     },
     ...commonOptions,
   },

@@ -1,17 +1,37 @@
 import * as Types from '../../__generated__/globalTypes';
 
 import { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-node/core';
-export type AddRecordRouteQueryVariables = Types.Exact<{ [key: string]: never; }>;
+/** Internal type. DO NOT USE DIRECTLY. */
+type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
+/** Internal type. DO NOT USE DIRECTLY. */
+export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
+export type CreateRecordInput = {
+  categoryId: string | number | null | undefined;
+  comment: string;
+  publishTwitter: boolean | null | undefined;
+  rating: number | null | undefined;
+  status: string;
+  statusType: StatusType;
+  title: string;
+};
+
+export type StatusType =
+  | 'FINISHED'
+  | 'INTERESTED'
+  | 'SUSPENDED'
+  | 'WATCHING';
+
+export type AddRecordRouteQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type AddRecordRouteQuery = { __typename?: 'Query', currentUser: { __typename?: 'User', name: string | null } | null };
+export type AddRecordRouteQuery = { currentUser: { name: string | null } | null };
 
-export type AddRecord_CreateRecordMutationVariables = Types.Exact<{
+export type AddRecord_CreateRecordMutationVariables = Exact<{
   input: Types.CreateRecordInput;
 }>;
 
 
-export type AddRecord_CreateRecordMutation = { __typename?: 'Mutation', createRecord: { __typename?: 'CreateRecordResult', record: { __typename?: 'Record', databaseId: string, work: { __typename?: 'Work', databaseId: string } | null, user: { __typename?: 'User', databaseId: string } | null } } };
+export type AddRecord_CreateRecordMutation = { createRecord: { record: { databaseId: string, work: { databaseId: string } | null, user: { databaseId: string } | null } } };
 
 
 export const AddRecordRouteDocument = {"kind":"Document","definitions":[{"kind":"OperationDefinition","operation":"query","name":{"kind":"Name","value":"AddRecordRoute"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"currentUser"},"selectionSet":{"kind":"SelectionSet","selections":[{"kind":"Field","name":{"kind":"Name","value":"name"}}]}}]}}]} as unknown as DocumentNode<AddRecordRouteQuery, AddRecordRouteQueryVariables>;

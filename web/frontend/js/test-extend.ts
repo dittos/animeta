@@ -6,6 +6,10 @@ export const test = testBase.extend({
     async ({}, use) => {
       // Start the worker before the test.
       await worker.start()
+
+      // Mock the CSRF token endpoint used by the API client.
+      document.cookie = '_csrf=test'
+      document.cookie = 'crumb=test'
  
       // Expose the worker object on the test's context.
       await use(worker)

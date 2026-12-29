@@ -1,12 +1,14 @@
 import { defineConfig } from 'vitest/config'
+import { playwright } from '@vitest/browser-playwright'
+
 export default defineConfig({
   test: {
     browser: {
-      // provider: 'playwright', // or 'webdriverio'
+      provider: playwright(),
       enabled: true,
       // at least one instance is required
       instances: [
-        { browser: 'local' },
+        { browser: 'chromium' },
       ],
     },
   }
