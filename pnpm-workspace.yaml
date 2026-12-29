@@ -23,6 +23,8 @@ overrides:
   'cross-spawn@7': 7.1.2
   'css-what@6': 8.1.0
   'diff@4': 4.0.4
+  'domutils@3': 4.1.2
+  'esbuild@0.18': 0.25.12
   'flatted@3': 3.6.1
   'follow-redirects@1': 1.16.3
   'form-data@2': 2.5.7
