@@ -1,4 +1,6 @@
-schema: ./schema/**/*.graphql
+schema:
+  - ./schema/**/*.graphql:
+      loader: ../backend-ts/scripts/codegen-schema-loader.js
 documents:
   - ./test/fragments.graphql
 config:

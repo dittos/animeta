@@ -1,4 +1,6 @@
-schema: ./schema/**/*.graphql
+schema:
+  - ./schema/**/*.graphql:
+      loader: ./scripts/codegen-schema-loader.js
 config:
   sort: false
 generates:
