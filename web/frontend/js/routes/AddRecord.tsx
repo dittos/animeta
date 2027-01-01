@@ -47,11 +47,10 @@ const routeHandler = CurrentUserLayout.wrap({
   component: AddRecord,
   unwrapLayoutOnStacked: true,
 
-  async load({ loader, params, query }) {
+  async load({ loader, params, query, redirect, uri }) {
     const {currentUser, ...data} = await loader.graphql(AddRecordRouteDocument);
-    // TODO: redirect to login page
     if (!currentUser) {
-      throw new Error('Login required.');
+      return redirect({ path: '/login/', query: { next: uri } });
     }
     return {
       ...data,
