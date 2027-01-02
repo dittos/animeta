@@ -10,7 +10,8 @@ export async function refresh() {
     return
   }
   try {
-    await fetch('/api/fe/csrf-token')
+    // 'same-origin' does not work on Firefox private browsing
+    await fetch('/api/fe/csrf-token', { credentials: 'include' })
   } catch (e) {
     // ignore
   }
